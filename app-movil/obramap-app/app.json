@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "ObraMap",
+    "slug": "obramap",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "obramap",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ar.com.obramap.app"
+    },
+    "android": {
+      "package": "ar.com.obramap.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#002955",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/brand/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#002955",
+          "image": "./assets/brand/icon-white.png",
+          "imageWidth": 96
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ObraMap usa tu ubicación para registrar la obra en el lugar exacto y mostrarte las obras cercanas."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ObraMap necesita acceder a tus fotos para adjuntarlas a la obra.",
+          "cameraPermission": "ObraMap usa la cámara para sacar las fotos de la obra."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
