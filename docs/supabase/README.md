@@ -28,7 +28,7 @@ El modelo completo, las reglas de seguridad y el prompt para Antigravity están 
    update public.perfiles set rol_admin = 'super_admin', estado_admin = 'activo'
    where email = 'correo-del-super-admin@dominio.com';
    ```
-5. Generar los tipos para los tres proyectos:
+5. Generar los tipos (los usan la web y la app):
    ```bash
    npx supabase gen types typescript --linked > supabase/database.types.ts
    ```
@@ -38,3 +38,7 @@ El modelo completo, las reglas de seguridad y el prompt para Antigravity están 
 - Nunca editar una migración ya aplicada: crear una nueva con `npx supabase migration new <nombre>`.
 - Probar en local con `npx supabase start` y `npx supabase db reset` (requiere Docker).
 - Después de cada cambio, revisar los avisos de seguridad (Advisors) del panel de Supabase.
+
+## Web unificada
+
+El portal y el administrador viven en un solo proyecto Next.js. Usan un solo cliente de Supabase (`@supabase/ssr`) y una sola sesión. Las rutas del administrador van bajo un prefijo propio (por ejemplo `/admin`), protegidas por un middleware que exige `perfiles.rol_admin` con `estado_admin = 'activo'`. La seguridad real la da RLS: el middleware solo ordena la navegación. En Authentication › URL Configuration alcanza con la URL del sitio web y el esquema de la app (`obramap://`).
