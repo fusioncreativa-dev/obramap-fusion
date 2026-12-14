@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
-import { Search, X, ChevronDown, Camera, List, Map as MapIcon, LayoutGrid } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, X, ChevronDown, Camera, List, Map as MapIcon, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { DEPARTAMENTOS, ETAPAS, GRUPOS, OBRAS, TIPOS_OBRA, fotoObra, grupoDeEtapa, type GrupoEtapa, type Obra } from "@/lib/data";
 import { ObrasMap } from "@/components/obras-map";
 import { ObraArt } from "@/components/obra-art";
@@ -34,6 +34,18 @@ export function ObrasNuevo() {
   const [vista, setVista] = useState<Vista>("mapa");
   const [movil, setMovil] = useState<"lista" | "mapa">("lista");
   const [sel, setSel] = useState<string | undefined>();
+  const [abierto, setAbierto] = useState(false);
+  const filtrosRef = useRef<HTMLDivElement>(null);
+
+  // El desplegable de filtros se cierra con Escape o tocando afuera.
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => { if (!filtrosRef.current?.contains(e.target as Node)) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", fuera); document.removeEventListener("keydown", esc); };
+  }, [abierto]);
 
   // Parámetros que llegan desde el inicio (buscador, "Probá con", departamentos).
   // Se copian una sola vez cuando cambian, ajustando el estado durante el render.
@@ -64,6 +76,7 @@ export function ObrasNuevo() {
   );
   const cuenta = (g: GrupoEtapa | "") => base.filter((o) => !g || grupoDeEtapa(o.etapa) === g).length;
   const hayFiltros = Boolean(q || tipo || depto || etapa || grupo);
+  const activos = [tipo, depto, etapa].filter(Boolean).length;
   const limpiar = () => { setQ(""); setTipo(""); setDepto(""); setEtapa(""); setGrupo(""); };
 
   // Al tocar un pin, la fila de la lista se acerca a la vista.
@@ -77,59 +90,83 @@ export function ObrasNuevo() {
 
   return (
     <>
-      {/* ENCABEZADO: azul marino como la portada del inicio, con el buscador */}
+      {/* ENCABEZADO compacto: título, buscador y botón de filtros en una sola franja */}
       <section className="bg-navy text-white">
-        <div className="container-page pb-6 pt-8 md:pt-10">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-            <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.02em] md:text-[2.75rem]">{titulo}</h1>
-            <p className="pb-1.5 text-white/75">
-              <span className="font-semibold text-white tabular-nums">{obras.length}</span> {obras.length === 1 ? "obra aprobada" : "obras aprobadas"}
-              <span className="text-white/50"> (datos de muestra)</span>
+        <div className="container-page flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1 className="whitespace-nowrap text-2xl font-semibold leading-tight tracking-[-0.02em] md:text-[2rem]">{titulo}</h1>
+            <p className="whitespace-nowrap text-white/75">
+              <span className="font-semibold text-white tabular-nums">{obras.length}</span> {obras.length === 1 ? "obra" : "obras"}
+              <span className="text-white/50"> (muestra)</span>
             </p>
           </div>
 
-          <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6 grid gap-1.5 rounded-2xl bg-white p-1.5 text-ink shadow-float sm:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_repeat(3,minmax(0,1fr))]">
-            <label className="relative flex items-center sm:col-span-2 lg:col-span-1">
+          <div ref={filtrosRef} className="relative flex gap-2 md:w-[34rem]">
+            <label className="relative flex min-w-0 flex-1 items-center">
               <span className="sr-only">Buscar por calle, barrio o departamento</span>
               <Search size={18} className="pointer-events-none absolute left-3.5 text-muted" />
               <input id="obras-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Calle, barrio o departamento"
-                className="h-12 w-full rounded-xl bg-transparent pl-10 pr-10 text-base outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-blue" />
+                className="h-11 w-full rounded-xl bg-white pl-10 pr-10 text-base text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-green" />
               {q && (
-                <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda" className="absolute right-1 flex size-11 items-center justify-center text-muted hover:text-navy"><X size={16} /></button>
+                <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda" className="absolute right-0 flex size-11 items-center justify-center text-muted hover:text-navy"><X size={16} /></button>
               )}
             </label>
-            <Selector id="obras-tipo" label="Tipo de obra" value={tipo} onChange={setTipo} opciones={TIPOS_OBRA} />
-            <Selector id="obras-depto" label="Departamento" value={depto} onChange={setDepto} opciones={DEPARTAMENTOS} />
-            <Selector id="obras-etapa" label="Etapa" value={etapa} onChange={setEtapa} opciones={ETAPAS} />
-          </form>
+            <button type="button" onClick={() => setAbierto(!abierto)} aria-expanded={abierto} aria-controls="panel-filtros"
+              className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${abierto ? "bg-white text-navy" : "bg-white/10 text-white hover:bg-white/20"}`}>
+              <SlidersHorizontal size={18} /> Filtrar
+              {activos > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-green text-xs text-white">{activos}</span>}
+            </button>
 
-          {/* Etapas agrupadas, con cuántas obras hay en cada una */}
-          <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por etapa">
-            {([["", "Todas"], ...(Object.keys(GRUPOS) as GrupoEtapa[]).map((g) => [g, GRUPOS[g].label])] as [GrupoEtapa | "", string][]).map(([g, label]) => {
-              const on = grupo === g;
-              return (
-                <button key={label} type="button" aria-pressed={on} onClick={() => setGrupo(g)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${on ? "bg-white text-navy" : "bg-white/10 text-white hover:bg-white/20"}`}>
-                  {g && <span className="size-2.5 rounded-full ring-2 ring-white/70" style={{ background: GRUPOS[g].color }} />}
-                  {label}
-                  <span className={`tabular-nums ${on ? "text-muted" : "text-white/60"}`}>{cuenta(g)}</span>
-                </button>
-              );
-            })}
-            {hayFiltros && (
-              <button type="button" onClick={limpiar} className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-green">
-                Limpiar filtros
-              </button>
+            {/* Desplegable de filtros */}
+            {abierto && (
+              <div id="panel-filtros" role="dialog" aria-label="Filtros"
+                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-full rounded-2xl border border-line bg-white p-4 text-ink shadow-float sm:w-[24rem]">
+                <div className="grid gap-3">
+                  <Selector id="obras-tipo" label="Tipo de obra" value={tipo} onChange={setTipo} opciones={TIPOS_OBRA} />
+                  <Selector id="obras-depto" label="Departamento" value={depto} onChange={setDepto} opciones={DEPARTAMENTOS} />
+                  <Selector id="obras-etapa" label="Etapa exacta" value={etapa} onChange={setEtapa} opciones={ETAPAS} />
+                  <div className="xl:hidden">
+                    <label htmlFor="obras-orden-panel" className="text-sm font-medium text-muted">Ordenar por</label>
+                    <div className="relative mt-1 flex items-center">
+                      <select id="obras-orden-panel" value={orden} onChange={(e) => setOrden(e.target.value as Orden)}
+                        className="h-11 w-full appearance-none rounded-xl border border-line bg-white pl-3.5 pr-9 text-base text-ink outline-none focus-visible:border-blue">
+                        <option value="recientes">Más recientes</option>
+                        <option value="etapa">Etapa de la obra</option>
+                      </select>
+                      <ChevronDown size={16} className="pointer-events-none absolute right-3 text-muted" />
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+                  <button type="button" onClick={limpiar} disabled={!hayFiltros} className="min-h-11 px-1 font-semibold text-navy underline underline-offset-4 disabled:text-muted disabled:no-underline">Limpiar</button>
+                  <button type="button" onClick={() => setAbierto(false)} className="min-h-11 rounded-xl bg-green px-5 font-semibold text-white hover:bg-green-600">
+                    Ver {obras.length} {obras.length === 1 ? "obra" : "obras"}
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* BARRA: orden y forma de ver */}
+      {/* BARRA: etapas rápidas, orden y forma de ver */}
       <div className="sticky top-16 z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="container-page flex min-h-14 items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-sm text-muted">
-            <span className="hidden sm:inline">Ordenar por</span>
+        <div className="container-page flex min-h-14 items-center gap-3">
+          <div role="group" aria-label="Filtrar por etapa" className="-my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 [scrollbar-width:none]">
+            {([["", "Todas"], ...(Object.keys(GRUPOS) as GrupoEtapa[]).map((g) => [g, GRUPOS[g].label])] as [GrupoEtapa | "", string][]).map(([g, label]) => {
+              const on = grupo === g;
+              return (
+                <button key={label} type="button" aria-pressed={on} onClick={() => setGrupo(g)}
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-blue ${on ? "bg-navy text-white" : "text-navy hover:bg-surface"}`}>
+                  {g && <span className="size-2.5 rounded-full" style={{ background: GRUPOS[g].color, boxShadow: on ? "0 0 0 2px #fff" : undefined }} />}
+                  {label}
+                  <span className={`tabular-nums ${on ? "text-white/70" : "text-muted"}`}>{cuenta(g)}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="hidden shrink-0 items-center gap-2 text-sm text-muted xl:flex">
             <span className="relative">
               <select id="obras-orden" aria-label="Ordenar por" value={orden} onChange={(e) => setOrden(e.target.value as Orden)}
                 className="min-h-11 appearance-none rounded-lg bg-transparent pl-2 pr-7 font-semibold text-navy outline-none focus-visible:ring-2 focus-visible:ring-blue">
@@ -141,13 +178,16 @@ export function ObrasNuevo() {
           </label>
 
           {/* Escritorio: mapa y lista, o grilla de fotos */}
-          <Segmentos className="hidden lg:flex" valor={vista} onChange={setVista}
+          <Segmentos className="hidden shrink-0 lg:flex" valor={vista} onChange={setVista}
             opciones={[["mapa", "Lista y mapa", MapIcon], ["grilla", "Fotos", LayoutGrid]]} />
-          {/* Celular: lista o mapa */}
-          <Segmentos className="flex lg:hidden" valor={movil} onChange={setMovil}
-            opciones={[["lista", "Lista", List], ["mapa", "Mapa", MapIcon]]} />
         </div>
       </div>
+
+      {/* Celular: botón flotante para pasar de la lista al mapa y volver */}
+      <button type="button" onClick={() => setMovil(movil === "lista" ? "mapa" : "lista")}
+        className="fixed bottom-5 left-1/2 z-40 inline-flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-navy px-5 font-semibold text-white shadow-float focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue lg:hidden">
+        {movil === "lista" ? <><MapIcon size={18} /> Ver mapa</> : <><List size={18} /> Ver lista</>}
+      </button>
 
       {obras.length === 0 ? (
         <div className="container-page py-16"><Vacio onClear={limpiar} /></div>
@@ -251,15 +291,17 @@ function Popup({ obra, onClose }: { obra: Obra; onClose: () => void }) {
 
 function Selector({ id, label, value, onChange, opciones }: { id: string; label: string; value: string; onChange: (v: string) => void; opciones: readonly string[] }) {
   return (
-    <label className="relative flex items-center lg:border-l lg:border-line">
-      <span className="sr-only">{label}</span>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
-        className={`h-12 w-full appearance-none rounded-xl bg-transparent pl-4 pr-9 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-blue ${value ? "font-semibold text-navy" : "text-muted"}`}>
-        <option value="">{label}: todos</option>
-        {opciones.map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 text-muted" />
-    </label>
+    <div>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
+      <div className="relative mt-1 flex items-center">
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
+          className={`h-11 w-full appearance-none rounded-xl border border-line bg-white pl-3.5 pr-9 text-base outline-none focus-visible:border-blue focus-visible:ring-2 focus-visible:ring-blue/30 ${value ? "font-semibold text-navy" : "text-ink"}`}>
+          <option value="">Todos</option>
+          {opciones.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        <ChevronDown size={16} className="pointer-events-none absolute right-3 text-muted" />
+      </div>
+    </div>
   );
 }
 
