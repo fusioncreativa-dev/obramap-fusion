@@ -58,7 +58,7 @@ export function HomeMap({ obras, recientes }: { obras: Obra[]; recientes: Obra[]
             );
           })}
         </ol>
-        <Link href="/obras" className="flex items-center justify-between border-t border-line px-5 py-4 font-semibold text-navy hover:bg-surface">
+        <Link href="/obras-nuevo" className="flex items-center justify-between border-t border-line px-5 py-4 font-semibold text-navy hover:bg-surface">
           Abrir el mapa completo <ArrowUpRight size={18} className="text-green" />
         </Link>
       </div>

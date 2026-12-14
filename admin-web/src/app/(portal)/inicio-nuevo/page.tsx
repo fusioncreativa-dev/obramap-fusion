@@ -68,7 +68,7 @@ export default function InicioNuevo() {
               Relevadores recorren la calle y registran qué se construye, en qué etapa está y quién está detrás. Vos lo ves todo antes que nadie.
             </p>
 
-            <form action="/obras" className="mt-7 flex max-w-[40rem] flex-col gap-1.5 rounded-2xl bg-white p-1.5 text-ink shadow-float sm:flex-row sm:items-center">
+            <form action="/obras-nuevo" className="mt-7 flex max-w-[40rem] flex-col gap-1.5 rounded-2xl bg-white p-1.5 text-ink shadow-float sm:flex-row sm:items-center">
               <label className="relative flex items-center sm:w-44 sm:border-r sm:border-line">
                 <span className="sr-only">Provincia</span>
                 <MapPin size={18} className="pointer-events-none absolute left-3.5 text-green" />
@@ -89,7 +89,7 @@ export default function InicioNuevo() {
               {["Chacras de Coria", "Godoy Cruz", "Av. San Martín"].map((q, i) => (
                 <span key={q}>
                   {i > 0 && ", "}
-                  <Link href={`/obras?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-green">{q}</Link>
+                  <Link href={`/obras-nuevo?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-green">{q}</Link>
                 </span>
               ))}
             </p>
@@ -120,7 +120,7 @@ export default function InicioNuevo() {
               <p className="text-sm text-muted">Buscá por departamento</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {DEPARTAMENTOS.map((d) => (
-                  <Link key={d} href={`/obras?departamento=${encodeURIComponent(d)}`} className="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white">
+                  <Link key={d} href={`/obras-nuevo?departamento=${encodeURIComponent(d)}`} className="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white">
                     {d}
                   </Link>
                 ))}
