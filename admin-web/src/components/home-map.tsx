@@ -42,7 +42,7 @@ export function HomeMap({ obras, recientes }: { obras: Obra[]; recientes: Obra[]
                   aria-pressed={on}
                   className={`flex w-full items-center gap-4 px-5 py-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue ${on ? "bg-blue-50" : "hover:bg-surface"}`}
                 >
-                  <ObraArt src={fotoObra(o.id)} variant={o.foto} enObra={o.etapa !== "Finalizada"} className="size-14 shrink-0 rounded-lg" />
+                  <ObraArt src={fotoObra(o.id)} alt="" variant={o.foto} enObra={o.etapa !== "Finalizada"} className="size-14 shrink-0 rounded-lg" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-navy">{o.direccion}</span>
                     <span className="block truncate text-sm text-muted">{o.tipo}, {o.localidad}</span>
@@ -69,14 +69,14 @@ export function HomeMap({ obras, recientes }: { obras: Obra[]; recientes: Obra[]
 function Popup({ obra, onClose }: { obra: Obra; onClose: () => void }) {
   return (
     <article className="relative flex gap-3 rounded-xl bg-white p-3 shadow-float">
-      <ObraArt src={fotoObra(obra.id)} variant={obra.foto} enObra={obra.etapa !== "Finalizada"} className="h-20 w-20 shrink-0 rounded-lg" />
-      <div className="min-w-0 flex-1 pr-5">
+      <ObraArt src={fotoObra(obra.id)} alt="" variant={obra.foto} enObra={obra.etapa !== "Finalizada"} className="h-20 w-20 shrink-0 rounded-lg" />
+      <div className="min-w-0 flex-1 pr-7">
         <p className="text-xs font-semibold text-blue">{obra.tipo}</p>
-        <h4 className="truncate font-display font-semibold text-navy">{obra.direccion}</h4>
+        <p className="truncate font-display font-semibold text-navy">{obra.direccion}</p>
         <p className="flex items-center gap-1 truncate text-xs text-muted"><MapPin size={12} className="shrink-0" /> {obra.localidad}, {obra.departamento}</p>
-        <Link href={`/obras/${obra.id}`} className="mt-2 inline-block text-sm font-semibold text-green hover:underline">Ver ficha</Link>
+        <Link href={`/obras/${obra.id}`} className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-green hover:underline">Ver ficha</Link>
       </div>
-      <button aria-label="Cerrar" onClick={onClose} className="absolute right-2 top-2 text-muted hover:text-navy"><X size={16} /></button>
+      <button aria-label="Cerrar" onClick={onClose} className="absolute right-0 top-0 flex size-11 items-center justify-center text-muted hover:text-navy"><X size={16} /></button>
     </article>
   );
 }

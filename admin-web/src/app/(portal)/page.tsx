@@ -8,7 +8,7 @@ import { HeroScene } from "@/components/hero-scene";
 import { HomeMap } from "@/components/home-map";
 import { ObraArt } from "@/components/obra-art";
 import { ButtonLink, PlanLock } from "@/components/ui";
-import { DEPARTAMENTOS, DESTACADOS, GRUPOS, HERO_IMG, OBRAS, PLANES, PROVINCIAS, STATS, grupoDeEtapa } from "@/lib/data";
+import { DEPARTAMENTOS, DESTACADOS, HERO_IMG, OBRAS, PLANES, PROVINCIAS, STATS } from "@/lib/data";
 
 /**
  * Inicio del portal. Las seis entradas del documento guía (módulo 1) siguen todas,
@@ -31,11 +31,6 @@ const POR_DEPTO: [string, number][] = [["Luján de Cuyo", 92], ["Godoy Cruz", 74
 export default function Home() {
   const recientes = OBRAS.slice(0, 6);
   const [principal, ...otros] = DESTACADOS;
-  const porGrupo = (Object.keys(GRUPOS) as (keyof typeof GRUPOS)[]).map((k) => ({
-    ...GRUPOS[k],
-    n: OBRAS.filter((o) => grupoDeEtapa(o.etapa) === k).length,
-  }));
-  const totalMuestra = porGrupo.reduce((a, g) => a + g.n, 0);
 
   return (
     <>
@@ -53,8 +48,8 @@ export default function Home() {
           </>
         )}
 
-        <div className="container-page pb-40 pt-14 md:pb-48 md:pt-24">
-          <div className="max-w-[40rem]">
+        <div className="container-page pb-36 pt-10 md:pb-36 md:pt-12">
+          <div className="max-w-[46rem]">
             <p className="flex items-center gap-2 text-sm text-white/80">
               <span className="relative flex size-2.5">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-green opacity-60 motion-reduce:hidden" />
@@ -62,14 +57,14 @@ export default function Home() {
               </span>
               {STATS.nuevasMes} obras nuevas en Mendoza este mes
             </p>
-            <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.025em] text-balance sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="mt-4 text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.025em] text-balance sm:text-[3.25rem] lg:text-[3.5rem]">
               Cada obra de la ciudad, en un solo mapa.
             </h1>
-            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-white/80">
+            <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-white/80">
               Relevadores recorren la calle y registran qué se construye, en qué etapa está y quién está detrás. Vos lo ves todo antes que nadie.
             </p>
 
-            <form action="/obras" className="mt-9 flex flex-col gap-1.5 rounded-2xl bg-white p-1.5 text-ink shadow-float sm:flex-row sm:items-center">
+            <form action="/obras" className="mt-7 flex max-w-[40rem] flex-col gap-1.5 rounded-2xl bg-white p-1.5 text-ink shadow-float sm:flex-row sm:items-center">
               <label className="relative flex items-center sm:w-44 sm:border-r sm:border-line">
                 <span className="sr-only">Provincia</span>
                 <MapPin size={18} className="pointer-events-none absolute left-3.5 text-green" />
@@ -85,12 +80,12 @@ export default function Home() {
               </label>
               <button className="h-12 rounded-xl bg-green px-7 font-semibold text-white transition-colors hover:bg-green-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Buscar obras</button>
             </form>
-            <p className="mt-4 text-sm text-white/65">
+            <p className="mt-2 text-sm text-white/65">
               Probá con{" "}
               {["Chacras de Coria", "Godoy Cruz", "Av. San Martín"].map((q, i) => (
                 <span key={q}>
                   {i > 0 && ", "}
-                  <Link href={`/obras?q=${encodeURIComponent(q)}`} className="font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-green">{q}</Link>
+                  <Link href={`/obras?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-green">{q}</Link>
                 </span>
               ))}
             </p>
@@ -101,6 +96,7 @@ export default function Home() {
       {/* MAPA EN VIVO: sube sobre la portada, es la pieza central del inicio */}
       <section className="relative z-10 -mt-28 md:-mt-32">
         <div className="container-page">
+          <h2 className="sr-only">Mapa de obras</h2>
           <div className="rounded-[1.5rem] bg-white p-2 shadow-[0_24px_64px_-12px_rgb(0_41_85/0.35)]">
             <HomeMap obras={OBRAS} recientes={recientes} />
           </div>
@@ -120,7 +116,7 @@ export default function Home() {
               <p className="text-sm text-muted">Buscá por departamento</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {DEPARTAMENTOS.map((d) => (
-                  <Link key={d} href={`/obras?departamento=${encodeURIComponent(d)}`} className="rounded-lg border border-line px-3.5 py-2 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white">
+                  <Link key={d} href={`/obras?departamento=${encodeURIComponent(d)}`} className="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white">
                     {d}
                   </Link>
                 ))}
@@ -173,14 +169,14 @@ export default function Home() {
               <h2 className="text-3xl font-semibold tracking-[-0.02em] md:text-[2.75rem]">Desarrollos destacados</h2>
               <p className="mt-2 text-white/70">Espacios patrocinados por las desarrolladoras. Siempre los vas a ver marcados.</p>
             </div>
-            <Link href="/destacados" className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-green">
+            <Link href="/destacados" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-white hover:text-green">
               Ver todos <ArrowUpRight size={18} />
             </Link>
           </div>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
             <Link href={`/obras/${principal.obraId}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[1.25rem] p-6 md:min-h-[32rem] md:p-8">
-              <ObraArt src={principal.imagen} variant={principal.foto} tone="dusk" enObra className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none" />
+              <ObraArt src={principal.imagen} alt={`${principal.nombre}, ${principal.tipo.toLowerCase()} en ${principal.zona}`} variant={principal.foto} tone="dusk" enObra className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none" />
               <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,41,85,0)_35%,rgba(0,41,85,0.92)_100%)]" />
               <Patrocinado />
               <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{principal.nombre}</h3>
@@ -196,7 +192,7 @@ export default function Home() {
               {otros.map((d) => (
                 <li key={d.id}>
                   <Link href={`/obras/${d.obraId}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-[1.25rem] bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.12] sm:grid-cols-[10rem_minmax(0,1fr)]">
-                    <ObraArt src={d.imagen} variant={d.foto} tone="dusk" enObra className="aspect-square size-full rounded-xl sm:aspect-[4/3]" />
+                    <ObraArt src={d.imagen} alt="" variant={d.foto} tone="dusk" enObra className="aspect-square size-full rounded-xl sm:aspect-[4/3]" />
                     <span className="flex min-w-0 flex-col justify-center py-1 pr-2">
                       <Patrocinado />
                       <span className="mt-2 block text-lg font-semibold leading-snug">{d.nombre}</span>
@@ -222,24 +218,7 @@ export default function Home() {
               Todos ven el estado general. Los cortes por departamento, tipología y etapa son parte de los planes Plus y Premium.
             </p>
 
-            <div className="mt-10">
-              <p className="text-sm text-muted">Obras por etapa en la muestra</p>
-              <div className="mt-3 flex h-4 overflow-hidden rounded-full">
-                {porGrupo.map((g) => (
-                  <span key={g.label} style={{ width: `${(g.n / totalMuestra) * 100}%`, background: g.color }} />
-                ))}
-              </div>
-              <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-                {porGrupo.map((g) => (
-                  <li key={g.label} className="flex items-center gap-2">
-                    <span className="size-2.5 rounded-full" style={{ background: g.color }} />
-                    <span className="text-navy">{g.label}</span>
-                    <span className="font-semibold tabular-nums text-navy">{Math.round((g.n / totalMuestra) * 100)}%</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <ButtonLink href="/observatorio" variant="outline" className="mt-10">Abrir el observatorio</ButtonLink>
+            <ButtonLink href="/observatorio" variant="outline" className="mt-8">Abrir el observatorio</ButtonLink>
           </div>
 
           <PlanLock>
@@ -267,7 +246,7 @@ export default function Home() {
               <h2 className="text-3xl font-semibold tracking-[-0.02em] text-navy md:text-[2.75rem]">Planes</h2>
               <p className="mt-2 max-w-xl text-muted">Sin permanencia. Pagás por mes con Mercado Pago y cambiás o das de baja el plan desde Mi cuenta.</p>
             </div>
-            <Link href="/planes" className="inline-flex items-center gap-1.5 font-semibold text-navy hover:text-green">
+            <Link href="/planes" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy hover:text-green">
               Comparar en detalle <ArrowUpRight size={18} />
             </Link>
           </div>
@@ -306,7 +285,7 @@ export default function Home() {
         <div className="container-page grid items-center gap-10 py-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:py-0">
           <div className="md:py-24">
             <h2 className="text-3xl font-semibold leading-tight tracking-[-0.02em] md:text-[2.75rem]">
-              ¿Recorrés la ciudad? Cobrá por cada obra que registres.
+              ¿Recorrés la ciudad? Cobrá por cada obra y avance aprobados.
             </h2>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-white/80">
               Con la app cargás obras y avances con GPS y fotos. El equipo revisa tu cuenta antes de habilitarla, y cada obra o avance aprobado suma a tu liquidación del mes.
@@ -322,13 +301,14 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="#" className="!rounded-xl">Descargar para Android</ButtonLink>
-              <ButtonLink href="#" variant="light" className="!rounded-xl">Descargar para iPhone</ButtonLink>
+            {/* Reemplazar por los links de Google Play y App Store cuando las apps estén publicadas. */}
+            <div className="mt-9">
+              <p className="text-lg font-semibold">La app llega muy pronto a Android y iPhone.</p>
+              <p className="mt-1 text-white/75">El registro de relevadores se hace desde la app.</p>
             </div>
           </div>
           <div className="relative h-72 overflow-hidden rounded-[1.25rem] md:my-16 md:h-auto md:self-stretch md:min-h-[28rem]">
-            <ObraArt src="/img/inicio/relevador.jpg" variant="casa" className="absolute inset-0 size-full" />
+            <ObraArt src="/img/inicio/relevador.jpg" alt="Relevador fotografiando una obra con el celular" variant="casa" className="absolute inset-0 size-full" />
           </div>
         </div>
       </section>
