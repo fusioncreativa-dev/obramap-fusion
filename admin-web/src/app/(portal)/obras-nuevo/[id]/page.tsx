@@ -55,38 +55,18 @@ export default async function FichaNueva({ params }: PageProps<"/obras-nuevo/[id
 
   return (
     <PlanView>
-      {/* ENCABEZADO azul marino: ruta, dirección y acciones */}
-      <section className="bg-navy text-white">
-        <div className="container-page pb-8 pt-6 md:pb-10">
-          <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1 text-sm text-white/70">
-            <Link href="/obras-nuevo" className="inline-flex min-h-11 items-center hover:text-white">Obras</Link>
-            <ChevronRight size={14} />
-            <Link href={`/obras-nuevo?departamento=${encodeURIComponent(obra.departamento)}`} className="inline-flex min-h-11 items-center hover:text-white">{obra.departamento}</Link>
-            <ChevronRight size={14} />
-            <span aria-current="page" className="text-white">{obra.direccion}</span>
-          </nav>
-
-          <div className="mt-3 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0">
-              <p className="text-white/75">{obra.tipo}</p>
-              <h1 className="mt-1 text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[3.25rem]">{obra.direccion}</h1>
-              <p className="mt-2 text-lg text-white/80">{lugar(obra)}, Mendoza</p>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-semibold text-navy hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                <Heart size={18} /> Guardar
-              </button>
-              <button type="button" aria-label="Compartir" className="inline-flex size-12 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                <Share2 size={18} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* RUTA: una línea fina, así las fotos quedan arriba */}
+      <nav aria-label="Ruta" className="container-page flex flex-wrap items-center gap-1 pt-2 text-sm text-muted">
+        <Link href="/obras-nuevo" className="inline-flex min-h-11 items-center hover:text-navy">Obras</Link>
+        <ChevronRight size={14} />
+        <Link href={`/obras-nuevo?departamento=${encodeURIComponent(obra.departamento)}`} className="inline-flex min-h-11 items-center hover:text-navy">{obra.departamento}</Link>
+        <ChevronRight size={14} />
+        <span aria-current="page" className="font-medium text-navy">{obra.direccion}</span>
+      </nav>
 
       {/* FOTOS: la principal grande, las demás bloqueadas en Básico */}
-      <section aria-label="Fotos de la obra" className="container-page -mt-px pt-6">
-        <div className="grid gap-2 md:h-[30rem] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:grid-rows-2">
+      <section aria-label="Fotos de la obra" className="container-page">
+        <div className="grid gap-2 md:h-[28rem] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:grid-rows-2">
           <div className="relative overflow-hidden rounded-[1.25rem] md:row-span-2">
             <ObraArt src={fotoObra(obra.id)} alt={`${obra.tipo} en ${obra.direccion}, etapa ${obra.etapa.toLowerCase()}`} variant={obra.foto} enObra={enObra} className="aspect-[4/3] size-full md:aspect-auto" />
             <span className="plan-full absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-navy/85 px-3 py-1.5 text-sm font-semibold text-white"><Images size={15} /> 1 de {obra.fotos}</span>
@@ -108,10 +88,27 @@ export default async function FichaNueva({ params }: PageProps<"/obras-nuevo/[id
         </p>
       </section>
 
+      {/* TÍTULO debajo de las fotos: dirección, lugar y acciones */}
+      <div className="container-page flex flex-col gap-5 pt-6 md:flex-row md:items-end md:justify-between md:pt-8">
+        <div className="min-w-0">
+          <p className="font-medium text-blue">{obra.tipo}</p>
+          <h1 className="mt-1 text-[2rem] font-semibold leading-[1.05] tracking-[-0.025em] text-navy md:text-[2.75rem]">{obra.direccion}</h1>
+          <p className="mt-2 text-lg text-muted">{lugar(obra)}, Mendoza</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" className="inline-flex h-12 items-center gap-2 rounded-xl bg-navy px-5 font-semibold text-white hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">
+            <Heart size={18} /> Guardar
+          </button>
+          <button type="button" aria-label="Compartir" className="inline-flex size-12 items-center justify-center rounded-xl border border-line text-navy hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">
+            <Share2 size={18} />
+          </button>
+        </div>
+      </div>
+
       {/* ETAPA: el recorrido de la obra, público para todos */}
-      <section aria-labelledby="etapa-t" className="container-page pt-10 md:pt-14">
+      <section aria-labelledby="etapa-t" className="container-page mt-8 border-t border-line pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="etapa-t" className="text-2xl font-semibold tracking-[-0.02em] text-navy md:text-3xl">
+          <h2 id="etapa-t" className="text-xl font-semibold text-navy md:text-2xl">
             {obra.etapa === "Desconocido" ? "Etapa sin confirmar" : obra.etapa}
           </h2>
           {paso >= 0 && <p className="text-muted">Etapa {paso + 1} de {PASOS.length}, actualizada el {obra.actualizada}</p>}
