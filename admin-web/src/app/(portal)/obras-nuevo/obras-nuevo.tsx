@@ -92,7 +92,7 @@ export function ObrasNuevo() {
     <>
       {/* ENCABEZADO compacto: título, buscador y botón de filtros en una sola franja */}
       <section className="bg-navy text-white">
-        <div className="container-page flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
+        <div className="w-full px-4 md:px-6 flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
           <div className="flex flex-wrap items-baseline gap-x-3">
             <h1 className="whitespace-nowrap text-2xl font-semibold leading-tight tracking-[-0.02em] md:text-[2rem]">{titulo}</h1>
             <p className="whitespace-nowrap text-white/75">
@@ -151,7 +151,7 @@ export function ObrasNuevo() {
 
       {/* BARRA: etapas rápidas, orden y forma de ver */}
       <div className="sticky top-16 z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="container-page flex min-h-14 items-center gap-3">
+        <div className="w-full px-4 md:px-6 flex min-h-14 items-center gap-3">
           <div role="group" aria-label="Filtrar por etapa" className="-my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 [scrollbar-width:none]">
             {([["", "Todas"], ...(Object.keys(GRUPOS) as GrupoEtapa[]).map((g) => [g, GRUPOS[g].label])] as [GrupoEtapa | "", string][]).map(([g, label]) => {
               const on = grupo === g;
@@ -190,11 +190,11 @@ export function ObrasNuevo() {
       </button>
 
       {obras.length === 0 ? (
-        <div className="container-page py-16"><Vacio onClear={limpiar} /></div>
+        <div className="px-4 py-16"><Vacio onClear={limpiar} /></div>
       ) : vista === "grilla" ? (
         <Grilla obras={obras} movil={movil} sel={sel} elegir={elegir} />
       ) : (
-        <section className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <section className="grid lg:grid-cols-[28rem_minmax(0,1fr)] xl:grid-cols-[32rem_minmax(0,1fr)]">
           <ol ref={listaRef} className={`divide-y divide-line ${movil === "mapa" ? "hidden lg:block" : ""}`} aria-label="Obras encontradas">
             {obras.map((o) => <Fila key={o.id} obra={o} on={o.id === sel} onClick={() => setSel(o.id === sel ? undefined : o.id)} />)}
           </ol>
@@ -216,7 +216,7 @@ function Fila({ obra: o, on, onClick }: { obra: Obra; on: boolean; onClick: () =
   return (
     <li data-fila={o.id} className={`relative transition-colors ${on ? "bg-blue-50" : "hover:bg-surface"}`}>
       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-green" />}
-      <div className="flex gap-4 px-4 py-4 sm:px-6 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+      <div className="flex gap-4 px-4 py-4 md:px-6">
         <button type="button" onClick={onClick} aria-pressed={on} aria-label={`Ver ${o.direccion} en el mapa`}
           className="shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">
           <ObraArt src={fotoObra(o.id)} alt="" variant={o.foto} enObra={o.etapa !== "Finalizada"} className="h-24 w-28 rounded-xl sm:h-28 sm:w-36" />
@@ -249,8 +249,8 @@ function Grilla({ obras, movil, sel, elegir }: { obras: Obra[]; movil: "lista" |
     );
   }
   return (
-    <section className="container-page py-10">
-      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="px-4 py-8 md:px-6">
+      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {obras.map((o) => {
           const g = GRUPOS[grupoDeEtapa(o.etapa)];
           return (
