@@ -74,7 +74,7 @@ function Popup({ obra, onClose }: { obra: Obra; onClose: () => void }) {
         <p className="text-xs font-semibold text-blue">{obra.tipo}</p>
         <p className="truncate font-display font-semibold text-navy">{obra.direccion}</p>
         <p className="flex items-center gap-1 truncate text-xs text-muted"><MapPin size={12} className="shrink-0" /> {obra.localidad}, {obra.departamento}</p>
-        <Link href={`/obras/${obra.id}`} className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-green hover:underline">Ver ficha</Link>
+        <Link href={`/obras-nuevo/${obra.id}`} className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-green hover:underline">Ver ficha</Link>
       </div>
       <button aria-label="Cerrar" onClick={onClose} className="absolute right-0 top-0 flex size-11 items-center justify-center text-muted hover:text-navy"><X size={16} /></button>
     </article>

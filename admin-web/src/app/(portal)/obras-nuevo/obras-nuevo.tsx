@@ -184,7 +184,7 @@ function Fila({ obra: o, on, onClick }: { obra: Obra; on: boolean; onClick: () =
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-blue">{o.tipo}</p>
           <h2 className="truncate text-lg font-semibold leading-snug text-navy">
-            <Link href={`/obras/${o.id}`} className="-my-2.5 inline-block py-2.5 hover:underline focus-visible:outline-2 focus-visible:outline-blue">{o.direccion}</Link>
+            <Link href={`/obras-nuevo/${o.id}`} className="-my-2.5 inline-block py-2.5 hover:underline focus-visible:outline-2 focus-visible:outline-blue">{o.direccion}</Link>
           </h2>
           <p className="truncate text-[15px] text-muted">{lugar(o)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -215,7 +215,7 @@ function Grilla({ obras, movil, sel, elegir }: { obras: Obra[]; movil: "lista" |
           const g = GRUPOS[grupoDeEtapa(o.etapa)];
           return (
             <li key={o.id}>
-              <Link href={`/obras/${o.id}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue">
+              <Link href={`/obras-nuevo/${o.id}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue">
                 <div className="relative overflow-hidden rounded-[1.25rem]">
                   <ObraArt src={fotoObra(o.id)} alt="" variant={o.foto} enObra={o.etapa !== "Finalizada"} className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
                   <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-semibold text-navy">
@@ -242,7 +242,7 @@ function Popup({ obra, onClose }: { obra: Obra; onClose: () => void }) {
         <p className="text-xs font-semibold text-blue">{obra.tipo}</p>
         <p className="truncate font-display font-semibold text-navy">{obra.direccion}</p>
         <p className="truncate text-xs text-muted">{lugar(obra)}</p>
-        <Link href={`/obras/${obra.id}`} className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-green hover:underline">Ver ficha</Link>
+        <Link href={`/obras-nuevo/${obra.id}`} className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-green hover:underline">Ver ficha</Link>
       </div>
       <button aria-label="Cerrar" onClick={onClose} className="absolute right-0 top-0 flex size-11 items-center justify-center text-muted hover:text-navy"><X size={16} /></button>
     </article>

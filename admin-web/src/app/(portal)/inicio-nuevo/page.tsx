@@ -179,7 +179,7 @@ export default function InicioNuevo() {
           </div>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <Link href={`/obras/${principal.obraId}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[1.25rem] p-6 md:min-h-[32rem] md:p-8">
+            <Link href={`/obras-nuevo/${principal.obraId}`} className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[1.25rem] p-6 md:min-h-[32rem] md:p-8">
               <ObraArt src={principal.imagen} alt={`${principal.nombre}, ${principal.tipo.toLowerCase()} en ${principal.zona}`} variant={principal.foto} tone="dusk" enObra className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none" />
               <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,41,85,0)_35%,rgba(0,41,85,0.92)_100%)]" />
               <Patrocinado />
@@ -195,7 +195,7 @@ export default function InicioNuevo() {
             <ul className="grid gap-5">
               {otros.map((d) => (
                 <li key={d.id}>
-                  <Link href={`/obras/${d.obraId}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-[1.25rem] bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.12] sm:grid-cols-[10rem_minmax(0,1fr)]">
+                  <Link href={`/obras-nuevo/${d.obraId}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-[1.25rem] bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.12] sm:grid-cols-[10rem_minmax(0,1fr)]">
                     <ObraArt src={d.imagen} alt="" variant={d.foto} tone="dusk" enObra className="aspect-square size-full rounded-xl sm:aspect-[4/3]" />
                     <span className="flex min-w-0 flex-col justify-center py-1 pr-2">
                       <Patrocinado />
