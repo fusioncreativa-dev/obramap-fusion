@@ -1,33 +1,71 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, MailCheck } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import { Divider, Field, GoogleButton, Input, PasswordInput, isEmail } from "@/components/form/fields";
+import { createClient } from "@/lib/supabase/client";
 
-/** Inicio de sesión con email y contraseña o Google, y recuperación de contraseña (documento guía). */
+/** Inicio de sesión con email y contraseña o Google, y recuperación de contraseña. */
 export function LoginForm() {
-  const [view, setView] = useState<"login" | "recuperar" | "enviado" | "ok">("login");
+  const router = useRouter();
+  const [view, setView] = useState<"login" | "recuperar" | "enviado">("login");
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [err, setErr] = useState<{ email?: string; pass?: string; form?: string }>({});
   const [loading, setLoading] = useState(false);
 
-  const fake = (next: typeof view) => { setLoading(true); setTimeout(() => { setLoading(false); setView(next); }, 700); };
-
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const n: typeof err = {};
     if (!isEmail(email)) n.email = "Ingresá un email válido.";
     if (!pass) n.pass = "Ingresá tu contraseña.";
-    else if (pass.length < 8) n.form = "El email o la contraseña no son correctos.";
     setErr(n);
-    if (!Object.keys(n).length) fake("ok");
+    if (Object.keys(n).length) return;
+
+    setLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pass });
+    setLoading(false);
+    if (error) {
+      setErr({ form: "El email o la contraseña no son correctos." });
+      return;
+    }
+    router.push("/mi-cuenta");
+    router.refresh();
   };
-  const recover = (e: React.FormEvent) => {
+
+  const loginGoogle = async () => {
+    setLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=/mi-cuenta` },
+    });
+    if (error) {
+      setLoading(false);
+      setErr({ form: "No pudimos iniciar sesión con Google." });
+    }
+  };
+
+  const recover = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEmail(email)) return setErr({ email: "Ingresá un email válido." });
-    setErr({}); fake("enviado");
+    setErr({});
+    setLoading(true);
+    const res = await fetch("/api/auth/recuperar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
+    });
+    const json = await res.json().catch(() => ({}));
+    setLoading(false);
+    if (!res.ok) {
+      setErr({ form: json.error ?? "No se pudo enviar el email de recuperación." });
+      return;
+    }
+    setView("enviado");
   };
 
   return (
@@ -36,7 +74,7 @@ export function LoginForm() {
         <>
           <h1 className="text-2xl font-bold text-navy md:text-3xl">Ingresar</h1>
           <p className="mt-1 text-muted">¡Hola de nuevo! Ingresá con tu cuenta de ObraMap.</p>
-          <div className="mt-6"><GoogleButton onClick={() => fake("ok")} /></div>
+          <div className="mt-6"><GoogleButton onClick={loginGoogle} /></div>
           <Divider>o con tu email</Divider>
           <form onSubmit={submit} noValidate className="space-y-4">
             {err.form && <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">{err.form}</p>}
@@ -63,6 +101,7 @@ export function LoginForm() {
           <h1 className="text-2xl font-bold text-navy">Recuperar contraseña</h1>
           <p className="mt-1 text-muted">Te mandamos un enlace para crear una nueva.</p>
           <form onSubmit={recover} noValidate className="mt-6 space-y-4">
+            {err.form && <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">{err.form}</p>}
             <Field label="Email de tu cuenta" error={err.email}>
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!err.email} placeholder="nombre@correo.com" />
             </Field>
@@ -77,17 +116,6 @@ export function LoginForm() {
           <h1 className="mt-4 text-2xl font-bold text-navy">Revisá tu email</h1>
           <p className="mt-2 text-muted">Si <strong className="text-navy">{email}</strong> tiene una cuenta, te llega un enlace para crear una nueva contraseña.</p>
           <button onClick={() => setView("login")} className="mt-6 h-12 w-full rounded-full border-2 border-navy font-semibold text-navy hover:bg-blue-50">Volver a ingresar</button>
-        </div>
-      )}
-
-      {view === "ok" && (
-        <div className="py-4 text-center">
-          <CheckCircle2 size={48} className="mx-auto text-green" />
-          <h1 className="mt-4 text-2xl font-bold text-navy">¡Listo, ya ingresaste!</h1>
-          <p className="mt-2 text-muted">En la versión final te llevamos a donde estabas o a Mi cuenta.</p>
-          <Link href="/mi-cuenta" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-green font-semibold text-white hover:bg-green-600">Ir a Mi cuenta</Link>
-          <Link href="/obras" className="mt-3 flex h-12 w-full items-center justify-center rounded-full font-semibold text-navy hover:bg-surface">Explorar obras</Link>
-          <button onClick={() => { setView("login"); setPass(""); }} className="mt-3 text-sm font-semibold text-blue hover:underline">Ver de nuevo el formulario</button>
         </div>
       )}
     </div>

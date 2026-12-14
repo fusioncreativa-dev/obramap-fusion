@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, MapPin, X, Heart, ChevronRight, LocateFixed, Plus, Minus, Map as MapIcon } from "lucide-react";
-import { DEPARTAMENTOS, ETAPAS, GRUPOS, OBRAS, TIPOS_OBRA, fotoObra, grupoDeEtapa, type GrupoEtapa, type Obra } from "@/lib/data";
+import { DEPARTAMENTOS, ETAPAS, GRUPOS, OBRAS, TIPOS_OBRA, fotoObra, grupoDeEtapa, type Etapa, type GrupoEtapa, type Obra, type TipoObra } from "@/lib/data";
+import { createClient } from "@/lib/supabase/client";
 import { ObrasMap } from "@/components/obras-map";
 import { ObraArt } from "@/components/obra-art";
 import { EtapaBadge, ObraCard } from "@/components/obra-card";
@@ -24,10 +25,49 @@ export function ObrasExplorer() {
   const [grupo, setGrupo] = useState<GrupoEtapa | "">("");
   const [selected, setSelected] = useState<string | undefined>();
   const [mapa, setMapa] = useState(false);
+  const [dbObras, setDbObras] = useState<Obra[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from("v_obras_publicas")
+        .select("*")
+        .order("actualizado_en", { ascending: false });
+      if (data && data.length > 0) {
+        const mapped: Obra[] = data.map((row) => {
+          const miniUrl = row.miniatura_path
+            ? supabase.storage.from("fotos-miniaturas").getPublicUrl(row.miniatura_path).data.publicUrl
+            : undefined;
+          const tipoNombre = (row.tipo ?? "Casa") as TipoObra;
+          return {
+            id: row.id ?? crypto.randomUUID(),
+            direccion: row.direccion ?? "",
+            departamento: (row.departamento ?? "Capital") as Obra["departamento"],
+            localidad: row.localidad ?? row.departamento ?? "",
+            tipo: tipoNombre,
+            etapa: (row.etapa ?? "Estructura") as Etapa,
+            actualizada: row.actualizado_en
+              ? new Date(row.actualizado_en).toLocaleDateString("es-AR")
+              : "",
+            x: 50,
+            y: 50,
+            foto: tipoNombre.toLowerCase().includes("edificio") ? "torre" : tipoNombre.toLowerCase().includes("casa") ? "casa" : "complejo",
+            fotos: row.cantidad_fotos ?? 0,
+            miniaturaUrl: miniUrl,
+          };
+        });
+        setDbObras(mapped);
+      }
+    };
+    load();
+  }, []);
+
+  const fuente = dbObras.length > 0 ? [...dbObras, ...OBRAS] : OBRAS;
 
   const obras = useMemo(
     () =>
-      OBRAS.filter(
+      fuente.filter(
         (o) =>
           (!q || `${o.direccion} ${o.localidad} ${o.departamento}`.toLowerCase().includes(q.toLowerCase())) &&
           (!tipo || o.tipo === tipo) &&
@@ -35,7 +75,7 @@ export function ObrasExplorer() {
           (!etapa || o.etapa === etapa) &&
           (!grupo || grupoDeEtapa(o.etapa) === grupo),
       ),
-    [q, tipo, depto, etapa, grupo],
+    [fuente, q, tipo, depto, etapa, grupo],
   );
   const hasFilters = q || tipo || depto || etapa || grupo;
   const clear = () => { setQ(""); setTipo(""); setDepto(""); setEtapa(""); setGrupo(""); };
@@ -127,7 +167,7 @@ export function ObrasExplorer() {
             <li key={o.id}>
               <article onClick={() => setSelected(o.id)}
                 className={`flex cursor-pointer gap-3 rounded-card border bg-white p-3 shadow-card transition ${o.id === selected ? "border-green ring-2 ring-green/30" : "border-line"}`}>
-                <ObraArt src={fotoObra(o.id)} variant={o.foto} enObra={o.etapa !== "Finalizada"} className="h-24 w-28 shrink-0 rounded-xl" />
+                <ObraArt src={o.miniaturaUrl ?? fotoObra(o.id)} variant={o.foto} enObra={o.etapa !== "Finalizada"} className="h-24 w-28 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-blue">{o.tipo}</p>
                   <h2 className="truncate font-display font-semibold text-navy">{o.direccion}</h2>
@@ -152,7 +192,7 @@ function PinCard({ obra, onClose }: { obra: Obra; onClose: () => void }) {
   const [fav, setFav] = useState(false);
   return (
     <article className="relative flex gap-3 rounded-card bg-white p-3 shadow-float">
-      <ObraArt src={fotoObra(obra.id)} variant={obra.foto} enObra={obra.etapa !== "Finalizada"} className="h-24 w-24 shrink-0 rounded-xl" />
+      <ObraArt src={obra.miniaturaUrl ?? fotoObra(obra.id)} variant={obra.foto} enObra={obra.etapa !== "Finalizada"} className="h-24 w-24 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">

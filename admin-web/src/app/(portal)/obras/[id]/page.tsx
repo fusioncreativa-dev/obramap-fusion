@@ -5,19 +5,78 @@ import {
   Heart, Share2, MapPin, Building, CalendarClock, Layers, Home as HomeIcon, Signpost, UserRound,
   Briefcase, ChevronRight, Images, Flag, Check, Lock, BadgeCheck,
 } from "lucide-react";
-import { OBRAS, ETAPAS, getObra, fotoObra } from "@/lib/data";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { OBRAS, ETAPAS, getObra, fotoObra, type Etapa, type Obra, type TipoObra } from "@/lib/data";
+import type { Database } from "@/lib/supabase/database.types";
 import { ObraArt } from "@/components/obra-art";
 import { ObrasMap } from "@/components/obras-map";
 import { EtapaBadge, ObraCard } from "@/components/obra-card";
 import { ButtonLink, Card, PlanLock } from "@/components/ui";
 import { PlanView } from "./plan-view";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return OBRAS.map((o) => ({ id: o.id }));
 }
 
+const CARTEL_MAP: Record<string, Obra["cartel"]> = {
+  tecnico: "Técnico",
+  comercial: "Comercial",
+  ambos: "Ambos",
+  ninguno: "Ninguno",
+};
+
+async function fetchObra(id: string): Promise<Obra | undefined> {
+  const local = getObra(id);
+  if (local) return local;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return undefined;
+
+  const supabase = createSupabaseClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data } = await supabase
+    .from("v_obras_publicas")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!data) return undefined;
+
+  const miniUrl = data.miniatura_path
+    ? supabase.storage.from("fotos-miniaturas").getPublicUrl(data.miniatura_path).data.publicUrl
+    : undefined;
+  const tipoNombre = (data.tipo ?? "Casa") as TipoObra;
+
+  return {
+    id: data.id ?? id,
+    direccion: data.direccion ?? "",
+    departamento: (data.departamento ?? "Capital") as Obra["departamento"],
+    localidad: data.localidad ?? data.departamento ?? "",
+    tipo: tipoNombre,
+    etapa: (data.etapa ?? "Estructura") as Etapa,
+    actualizada: data.actualizado_en
+      ? new Date(data.actualizado_en).toLocaleDateString("es-AR")
+      : "",
+    x: 50,
+    y: 50,
+    foto: tipoNombre.toLowerCase().includes("edificio")
+      ? "torre"
+      : tipoNombre.toLowerCase().includes("casa")
+        ? "casa"
+        : "complejo",
+    fotos: data.cantidad_fotos ?? 0,
+    cartel: data.cartel ? CARTEL_MAP[data.cartel] : "Ninguno",
+    miniaturaUrl: miniUrl,
+  };
+}
+
 export async function generateMetadata({ params }: PageProps<"/obras/[id]">): Promise<Metadata> {
-  const o = getObra((await params).id);
+  const o = await fetchObra((await params).id);
   return { title: o ? `${o.tipo} en ${o.direccion} · ObraMap` : "Obra · ObraMap" };
 }
 
@@ -27,7 +86,7 @@ export async function generateMetadata({ params }: PageProps<"/obras/[id]">): Pr
  * Plus/Premium: además galería, bitácora de avances, cartel, profesional y empresa.
  */
 export default async function FichaObra({ params }: PageProps<"/obras/[id]">) {
-  const obra = getObra((await params).id);
+  const obra = await fetchObra((await params).id);
   if (!obra) notFound();
   const enObra = obra.etapa !== "Finalizada";
   const cercanas = OBRAS.filter((o) => o.id !== obra.id && o.departamento === obra.departamento).concat(OBRAS.filter((o) => o.id !== obra.id)).slice(0, 3);
@@ -80,13 +139,13 @@ export default async function FichaObra({ params }: PageProps<"/obras/[id]">) {
             <section aria-label="Fotos">
               <div className="grid gap-2 md:grid-cols-[2fr_1fr] md:grid-rows-2">
                 <div className="relative overflow-hidden rounded-card md:row-span-2">
-                  <ObraArt src={fotoObra(obra.id)} variant={obra.foto} enObra={enObra} className="aspect-[16/10] size-full md:aspect-auto md:min-h-[24rem]" />
+                  <ObraArt src={obra.miniaturaUrl ?? fotoObra(obra.id)} variant={obra.foto} enObra={enObra} className="aspect-[16/10] size-full md:aspect-auto md:min-h-[24rem]" />
                   <span className="absolute bottom-3 left-3 rounded-full bg-navy/85 px-3 py-1 text-xs font-semibold text-white">Foto principal</span>
                   <span className="plan-full absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-navy/85 px-3 py-1 text-xs font-semibold text-white"><Images size={14} /> 1 / {obra.fotos}</span>
                 </div>
                 {[0, 1].map((i) => (
                   <div key={i} className="relative hidden overflow-hidden rounded-card md:block">
-                    <ObraArt src={obra.id === "1048" ? fotoObra(obra.id, i + 2) : fotoObra(obra.id)} variant={obra.foto} enObra={enObra} tone={i ? "dusk" : "day"} className="size-full" />
+                    <ObraArt src={obra.miniaturaUrl ?? (obra.id === "1048" ? fotoObra(obra.id, i + 2) : fotoObra(obra.id))} variant={obra.foto} enObra={enObra} tone={i ? "dusk" : "day"} className="size-full" />
                     <div className="plan-lock absolute inset-0 flex flex-col items-center justify-center gap-1 bg-navy/60 text-center text-white backdrop-blur-md">
                       <Lock size={20} />
                       {i === 1 && <span className="px-3 text-sm font-semibold">+{obra.fotos - 1} fotos en Plus y Premium</span>}

@@ -4,7 +4,17 @@ import type { NextConfig } from "next";
 const isExport = process.env.EXPORT === "1";
 
 const nextConfig: NextConfig = {
-  ...(isExport ? { output: "export" as const, images: { unoptimized: true } } : { cacheComponents: true, partialPrefetching: true }),
+  ...(isExport
+    ? { output: "export" as const, images: { unoptimized: true } }
+    : {
+        cacheComponents: true,
+        partialPrefetching: true,
+        images: {
+          remotePatterns: [
+            { protocol: "https", hostname: "*.supabase.co" },
+          ],
+        },
+      }),
   turbopack: {
     rules: {
       "*.css": {

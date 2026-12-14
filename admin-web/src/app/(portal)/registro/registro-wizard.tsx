@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UserRound, HardHat, Building2, Landmark, ArrowLeft, ArrowRight, Check as CheckIcon, Clock3, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Check, Divider, Field, FileDrop, GoogleButton, Input, PasswordInput, Select, isCuit, isEmail } from "@/components/form/fields";
+import { createClient } from "@/lib/supabase/client";
 
 /**
  * Crear cuenta (documento guía, módulo 13).
@@ -81,12 +82,80 @@ export function RegistroWizard() {
     return e;
   };
 
-  const next = () => {
+  const next = async () => {
     const e = validate();
     setErr(e);
     if (Object.keys(e).length) return;
-    if (step < total) { setStep(step + 1); window.scrollTo({ top: 0 }); }
-    else { setLoading(true); setTimeout(() => { setLoading(false); setDone(true); window.scrollTo({ top: 0 }); }, 800); }
+    if (step < total) {
+      setStep(step + 1);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
+    setLoading(true);
+    const supabase = createClient();
+    const { data, error: signUpErr } = await supabase.auth.signUp({
+      email: v("email").trim(),
+      password: v("pass"),
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/mi-cuenta`,
+        data: {
+          nombre: v("nombre").trim(),
+          telefono: v("telefono").trim() || null,
+          tipo_cuenta: tipo || "publico",
+        },
+      },
+    });
+
+    if (signUpErr) {
+      setLoading(false);
+      setErr({ email: signUpErr.message });
+      return;
+    }
+
+    // Si el usuario quedó autenticado de inmediato y eligió profesional/empresa/organismo,
+    // creamos la ficha y la solicitud de verificación.
+    if (data.session && data.user && tipo && tipo !== "publico") {
+      const uid = data.user.id;
+      if (tipo === "profesional") {
+        const { data: prof } = await supabase
+          .from("profesiones")
+          .select("id")
+          .ilike("nombre", `%${v("profesion").slice(0, 5)}%`)
+          .limit(1)
+          .maybeSingle();
+        await supabase.from("profesionales").upsert({
+          perfil_id: uid,
+          profesion_id: prof?.id ?? 1,
+          matricula: v("matricula").trim() || "Pendiente",
+          colegio: v("colegio").trim() || null,
+        });
+      } else if (tipo === "empresa") {
+        await supabase.from("empresas").upsert({
+          perfil_id: uid,
+          razon_social: v("razon").trim(),
+          nombre_comercial: v("comercial").trim() || null,
+          cargo: v("cargo").trim() || null,
+          cuit: v("cuit").trim() || null,
+        });
+      } else if (tipo === "organismo") {
+        await supabase.from("organismos").upsert({
+          perfil_id: uid,
+          nombre: v("organismo").trim(),
+          tipo_organismo: v("tipoOrg") || null,
+          nivel: v("nivel") || null,
+          email_institucional: v("emailInst").trim() || null,
+        });
+      }
+      await supabase.from("verificaciones").insert({
+        perfil_id: uid,
+        tipo_cuenta: tipo,
+      });
+    }
+
+    setLoading(false);
+    setDone(true);
+    window.scrollTo({ top: 0 });
   };
   const back = () => { setErr({}); setStep(step - 1); };
   const reset = () => { setTipo(""); setStep(1); setD({}); setFiles({}); setTerms(false); setConsent(false); setErr({}); setDone(false); };
@@ -178,7 +247,13 @@ export function RegistroWizard() {
         {step === 2 && (
           <>
             <h2 className="text-xl font-bold text-navy">{tipo === "publico" ? "Tus datos" : "Datos de la cuenta"}</h2>
-            <div className="mt-5"><GoogleButton>Registrarme con Google</GoogleButton></div>
+            <div className="mt-5"><GoogleButton onClick={() => {
+              const supabase = createClient();
+              supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: { redirectTo: `${window.location.origin}/auth/callback?next=/mi-cuenta` },
+              });
+            }}>Registrarme con Google</GoogleButton></div>
             <Divider>o completá tus datos</Divider>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={tipo === "empresa" || tipo === "organismo" ? "Nombre y apellido del responsable" : "Nombre y apellido"} error={err.nombre} className="md:col-span-2">

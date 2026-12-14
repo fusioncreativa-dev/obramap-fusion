@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, LogOut, Menu, Search, X } from "lucide-react";
 import { NAV } from "@admin/lib/nav";
+import { createClient } from "@/lib/supabase/client";
 import { Logo } from "./logo";
-import { DesignBar, ROL_LABEL, useRol } from "./role";
+import { ROL_LABEL, useRol } from "./role";
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -26,7 +27,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {g.titulo && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/45">{g.titulo}</p>}
               <ul className="space-y-0.5">
                 {items.map((i) => {
-                  const active = i.href === "/" ? pathname === "/" : pathname.startsWith(i.href);
+                  const active = i.href === "/acc-adm" ? pathname === "/acc-adm" : pathname.startsWith(i.href);
                   const Icon = i.icon;
                   return (
                     <li key={i.href}>
@@ -53,8 +54,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AdminShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { rol } = useRol();
+  const { rol, admin } = useRol();
+
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -62,9 +65,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", k);
   }, [open]);
 
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/acc-adm/ingresar");
+    router.refresh();
+  };
+
+  const displayName = admin?.nombre || "Administrador";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "AD";
+
   return (
     <div className="flex min-h-screen flex-col">
-      <DesignBar />
       <div className="flex flex-1">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">
           <Sidebar />
@@ -102,16 +120,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </button>
               <div className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-full bg-blue text-sm font-bold text-white">
-                  {rol === "super" ? "MA" : "LU"}
+                  {initials}
                 </span>
                 <div className="hidden leading-tight md:block">
-                  <p className="text-sm font-semibold text-navy">{rol === "super" ? "Marcos" : "Lucía"}</p>
+                  <p className="text-sm font-semibold text-navy">{displayName}</p>
                   <p className="text-xs text-muted">{ROL_LABEL[rol]}</p>
                 </div>
               </div>
-              <Link href="/admin/ingresar" aria-label="Salir" title="Salir" className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-blue-50 hover:text-navy">
+              <button type="button" onClick={handleLogout} aria-label="Salir" title="Cerrar sesión" className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-blue-50 hover:text-navy">
                 <LogOut size={18} />
-              </Link>
+              </button>
             </div>
           </header>
           <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>

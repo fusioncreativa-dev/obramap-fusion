@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  UserRound, CreditCard, Heart, BellRing, ClipboardList, Building2, Eye, LogOut, Check as CheckIcon, Download,
+  UserRound, CreditCard, Heart, BellRing, ClipboardList, Building2, HardHat, LogOut, Check as CheckIcon, Download,
   Lock, Mail, Star, Megaphone, FileText, Clock, CheckCircle2, XCircle, Plus, Info,
 } from "lucide-react";
 import { OBRAS, PLANES, getObra } from "@/lib/data";
 import { useQueryParam } from "@/lib/use-query";
+import { createClient } from "@/lib/supabase/client";
 import { ObraCard } from "@/components/obra-card";
 import { ButtonLink } from "@/components/ui";
 import { Check, Field, FileDrop, Input, PasswordInput, Select, Textarea } from "@/components/form/fields";
@@ -20,11 +22,27 @@ import { SolicitudModal } from "@/app/(portal)/destacados/destacados-explorer";
  * Las cuentas de empresa suman "Desarrollador" (portal de desarrolladores, módulo 9).
  * La barra amarilla es solo para el diseño: en producción la cuenta sale de la sesión.
  */
-type Cuenta = "publico" | "profesional" | "empresa";
-const CUENTAS: Record<Cuenta, { label: string; nombre: string; tipo: string; plan: "basico" | "plus" | "premium"; relevador: boolean }> = {
-  publico: { label: "Público · Básico", nombre: "Sofía Lucero", tipo: "Público general", plan: "basico", relevador: false },
-  profesional: { label: "Profesional · Plus · Relevador", nombre: "Valeria Sosa", tipo: "Profesional · Arquitecta", plan: "plus", relevador: true },
-  empresa: { label: "Empresa · Premium", nombre: "Andes Desarrollos", tipo: "Empresa desarrolladora", plan: "premium", relevador: false },
+type TipoCuenta = "publico" | "profesional" | "empresa" | "organismo";
+type PlanId = "basico" | "plus" | "premium";
+
+type CuentaSession = {
+  id: string;
+  nombre: string;
+  email: string;
+  telefono: string;
+  tipoCuenta: TipoCuenta;
+  tipoLabel: string;
+  plan: PlanId;
+  esRelevador: boolean;
+  relevadorEstado: string | null;
+  aliasCobro: string;
+};
+
+const TIPO_LABEL: Record<TipoCuenta, string> = {
+  publico: "Público general",
+  profesional: "Profesional",
+  empresa: "Empresa desarrolladora",
+  organismo: "Organismo",
 };
 
 type Tab = "perfil" | "plan" | "favoritos" | "alertas" | "produccion" | "desarrollador";
@@ -38,50 +56,130 @@ const TABS: { id: Tab; label: string; icon: typeof UserRound }[] = [
 ];
 
 export function MiCuenta() {
+  const router = useRouter();
   const qTab = useQueryParam("tab") as Tab | null;
   const qObra = useQueryParam("obra");
   const qPlan = useQueryParam("plan");
-  const [cuenta, setCuenta] = useState<Cuenta>("profesional");
+  const [c, setCuenta] = useState<CuentaSession | null>(null);
+  const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("perfil");
   const [toast, setToast] = useState("");
-  const c = CUENTAS[cuenta];
+
+  useEffect(() => {
+    const load = async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      const [perfRes, relRes, susRes] = await Promise.all([
+        supabase
+          .from("perfiles")
+          .select("id, nombre, email, telefono, tipo_cuenta, es_relevador")
+          .eq("id", user.id)
+          .single(),
+        supabase
+          .from("relevadores")
+          .select("estado, alias_cobro")
+          .eq("perfil_id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("suscripciones")
+          .select("plan, estado")
+          .eq("perfil_id", user.id)
+          .in("estado", ["activa", "cancela"])
+          .maybeSingle(),
+      ]);
+
+      const p = perfRes.data;
+      if (p) {
+        const tc = (p.tipo_cuenta ?? "publico") as TipoCuenta;
+        setCuenta({
+          id: p.id,
+          nombre: p.nombre || p.email,
+          email: p.email,
+          telefono: p.telefono ?? "",
+          tipoCuenta: tc,
+          tipoLabel: TIPO_LABEL[tc],
+          plan: (susRes.data?.plan ?? "basico") as PlanId,
+          esRelevador: p.es_relevador,
+          relevadorEstado: relRes.data?.estado ?? null,
+          aliasCobro: relRes.data?.alias_cobro ?? "",
+        });
+      }
+      setLoading(false);
+    };
+    load();
+  }, []);
 
   useEffect(() => {
     if (qTab && TABS.some((t) => t.id === qTab)) {
       setTab(qTab); // eslint-disable-line react-hooks/set-state-in-effect
-      if (qTab === "desarrollador") setCuenta("empresa");
-      if (qTab === "produccion") setCuenta("profesional");
-      if (qTab === "plan" && qPlan) setCuenta("publico");
     }
   }, [qTab, qPlan]);
 
-  const visibles = TABS.filter((t) => (t.id === "produccion" ? c.relevador : t.id === "desarrollador" ? cuenta === "empresa" : true));
-  const actual = visibles.some((t) => t.id === tab) ? tab : "perfil";
-  const flash = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2600); };
+  const flash = (t: string) => {
+    setToast(t);
+    setTimeout(() => setToast(""), 2600);
+  };
 
-  return (
-    <div>
-      <div className="border-b border-amber/40 bg-amber-50">
-        <div className="container-page flex flex-wrap items-center gap-3 py-2 text-sm">
-          <span className="flex items-center gap-1.5 font-semibold text-[#8a6400]"><Eye size={16} /> Vista de diseño · Cuenta de muestra:</span>
-          <div className="flex flex-wrap rounded-full bg-white p-1 shadow-sm">
-            {(Object.keys(CUENTAS) as Cuenta[]).map((k) => (
-              <button key={k} onClick={() => setCuenta(k)} aria-pressed={cuenta === k}
-                className={`rounded-full px-3 py-1 font-semibold ${cuenta === k ? "bg-navy text-white" : "text-navy"}`}>{CUENTAS[k].label}</button>
-            ))}
+  const cerrarSesion = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/ingresar");
+    router.refresh();
+  };
+
+  if (loading) {
+    return (
+      <div className="container-page py-16 text-center text-muted">Cargando tu cuenta…</div>
+    );
+  }
+
+  if (!c) {
+    return (
+      <div className="container-page flex items-center justify-center py-16">
+        <div className="w-full max-w-md rounded-card border border-line bg-white p-8 text-center shadow-card">
+          <h1 className="text-2xl font-bold text-navy">Ingresá a tu cuenta</h1>
+          <p className="mt-2 text-sm text-muted">Iniciá sesión para ver tu perfil, tu plan, favoritos o tu producción como relevador.</p>
+          <div className="mt-6 flex flex-col gap-3">
+            <ButtonLink href="/ingresar">Ingresar</ButtonLink>
+            <ButtonLink href="/registro" variant="secondary">Crear cuenta gratis</ButtonLink>
           </div>
         </div>
       </div>
+    );
+  }
 
+  const visibles = TABS.filter((t) =>
+    t.id === "produccion" ? c.esRelevador : t.id === "desarrollador" ? c.tipoCuenta === "empresa" : true,
+  );
+  const actual = visibles.some((t) => t.id === tab) ? tab : "perfil";
+
+  return (
+    <div>
       <section className="bg-brand-gradient text-white">
         <div className="container-page flex flex-wrap items-center gap-5 py-8">
-          <span className="flex size-16 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-navy">{c.nombre.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+          <span className="flex size-16 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-navy">
+            {c.nombre.split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+          </span>
           <div className="flex-1">
             <h1 className="text-2xl font-extrabold md:text-3xl">{c.nombre}</h1>
-            <p className="text-white/80">{c.tipo}{c.relevador ? " · Relevador" : ""}</p>
+            <p className="text-white/80">
+              {c.tipoLabel}
+              {c.esRelevador ? " · Relevador" : ""}
+            </p>
           </div>
-          <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">Plan {PLANES.find((p) => p.id === c.plan)?.nombre}</span>
-          <button onClick={() => flash("Sesión cerrada (en el diseño no sale de la página).")} className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold hover:bg-white/10"><LogOut size={16} /> Cerrar sesión</button>
+          <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">
+            Plan {PLANES.find((p) => p.id === c.plan)?.nombre}
+          </span>
+          <button onClick={cerrarSesion} className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold hover:bg-white/10">
+            <LogOut size={16} /> Cerrar sesión
+          </button>
         </div>
       </section>
 
@@ -100,11 +198,11 @@ export function MiCuenta() {
         </nav>
 
         <div className="min-w-0">
-          {actual === "perfil" && <Perfil key={cuenta} cuenta={cuenta} flash={flash} />}
-          {actual === "plan" && <PlanRecibos key={cuenta} plan={c.plan} sugerido={qPlan} flash={flash} />}
+          {actual === "perfil" && <Perfil key={c.id} cuenta={c} onUpdated={(patch) => setCuenta({ ...c, ...patch })} flash={flash} />}
+          {actual === "plan" && <PlanRecibos key={c.id} plan={c.plan} sugerido={qPlan} flash={flash} />}
           {actual === "favoritos" && <Favoritos />}
           {actual === "alertas" && (c.plan === "basico" ? <ResumenBasico flash={flash} /> : <div className="-mx-4 sm:mx-0 [&_.container-page]:px-0"><AlertasGestor /></div>)}
-          {actual === "produccion" && <Produccion />}
+          {actual === "produccion" && <Produccion cuenta={c} />}
           {actual === "desarrollador" && <Desarrollador obraInicial={qObra} flash={flash} />}
         </div>
       </div>
@@ -127,55 +225,99 @@ function Panel({ title, subtitle, children, action }: { title: string; subtitle?
 }
 
 /* ---------------- Perfil ---------------- */
-function Perfil({ cuenta, flash }: { cuenta: Cuenta; flash: (t: string) => void }) {
-  const c = CUENTAS[cuenta];
-  const [logo, setLogo] = useState<string>();
-  const guardar = (e: React.FormEvent) => { e.preventDefault(); flash("Cambios guardados."); };
+function Perfil({
+  cuenta,
+  onUpdated,
+  flash,
+}: {
+  cuenta: CuentaSession;
+  onUpdated: (patch: Partial<CuentaSession>) => void;
+  flash: (t: string) => void;
+}) {
+  const [nombre, setNombre] = useState(cuenta.nombre);
+  const [telefono, setTelefono] = useState(cuenta.telefono);
+  const [aliasCobro, setAliasCobro] = useState(cuenta.aliasCobro);
+  const [saving, setSaving] = useState(false);
+
+  const guardar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("perfiles")
+      .update({ nombre: nombre.trim(), telefono: telefono.trim() || null })
+      .eq("id", cuenta.id);
+
+    if (cuenta.esRelevador && aliasCobro.trim()) {
+      await supabase
+        .from("relevadores")
+        .update({ alias_cobro: aliasCobro.trim() })
+        .eq("perfil_id", cuenta.id);
+    }
+
+    setSaving(false);
+    if (error) {
+      flash(`Error: ${error.message}`);
+      return;
+    }
+    onUpdated({ nombre: nombre.trim(), telefono: telefono.trim(), aliasCobro: aliasCobro.trim() });
+    flash("Cambios guardados.");
+  };
+
   return (
     <div className="space-y-6">
       <form onSubmit={guardar}>
-        <Panel title="Datos de la cuenta" subtitle={cuenta === "publico" ? undefined : "Lo que completes acá se muestra en tu perfil del Directorio."}>
+        <Panel title="Datos de la cuenta" subtitle={cuenta.tipoCuenta === "publico" ? undefined : "Lo que completes acá se muestra en tu perfil del Directorio."}>
           <div className="grid gap-5 md:grid-cols-2">
-            <Field label={cuenta === "empresa" ? "Nombre comercial" : "Nombre y apellido"}><Input defaultValue={c.nombre} /></Field>
-            <Field label="Email"><Input type="email" defaultValue={cuenta === "empresa" ? "ventas@andesdesarrollos.com.ar" : "valeria@ejemplo.com"} /></Field>
-            <Field label="Teléfono" hint={cuenta === "profesional" ? "Es el número del botón de WhatsApp de tu perfil." : undefined}><Input type="tel" defaultValue="261 555 1234" /></Field>
-            {cuenta === "empresa" && <Field label="Razón social"><Input defaultValue="Andes Desarrollos S.A." /></Field>}
-            {cuenta === "profesional" && <Field label="Vencimiento de la matrícula" hint="Se muestra en tu perfil."><Input type="date" defaultValue="2027-03-31" /></Field>}
+            <Field label={cuenta.tipoCuenta === "empresa" ? "Nombre comercial" : "Nombre y apellido"}>
+              <Input value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+            </Field>
+            <Field label="Email"><Input type="email" value={cuenta.email} disabled /></Field>
+            <Field label="Teléfono" hint={cuenta.tipoCuenta === "profesional" ? "Es el número del botón de WhatsApp de tu perfil." : undefined}>
+              <Input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+            </Field>
+            {cuenta.esRelevador && (
+              <Field label="Alias de cobro (relevador)" hint="Lo ve el equipo para hacerte las transferencias.">
+                <Input value={aliasCobro} onChange={(e) => setAliasCobro(e.target.value)} />
+              </Field>
+            )}
           </div>
-
-          {cuenta !== "publico" && (
-            <div className="mt-6 grid gap-5 border-t border-line pt-6 md:grid-cols-2">
-              {cuenta === "profesional" ? (
-                <>
-                  <Field label="Especialidades" hint="Separadas por coma."><Input defaultValue="Vivienda unifamiliar, Complejos residenciales" /></Field>
-                  <Field label="Zonas de trabajo" hint="Separadas por coma."><Input defaultValue="Luján de Cuyo, Capital, Godoy Cruz" /></Field>
-                </>
-              ) : (
-                <>
-                  <Field label="Tipo de desarrollos"><Input defaultValue="Complejos de departamentos, Barrios cerrados" /></Field>
-                  <Field label="Área o zona"><Input defaultValue="Luján de Cuyo" /></Field>
-                </>
-              )}
-              <Field label="Sitio web"><Input defaultValue={cuenta === "empresa" ? "andesdesarrollos.com.ar" : "sosaestudio.com.ar"} /></Field>
-              <div className="md:row-span-2"><FileDrop label={cuenta === "empresa" ? "Logo" : "Foto de perfil e imágenes de trabajos"} hint="JPG o PNG." file={logo} onChange={setLogo} /></div>
-              <Field label="Descripción"><Textarea rows={4} defaultValue="Arquitecta con más de 12 años de experiencia en Mendoza." /></Field>
-            </div>
-          )}
-
-          {c.relevador && (
-            <div className="mt-6 grid gap-5 border-t border-line pt-6 md:grid-cols-2">
-              <Field label="Alias de cobro (relevador)" hint="Lo ve el equipo para hacerte las transferencias."><Input defaultValue="valeria.sosa.mp" /></Field>
-            </div>
-          )}
-          <div className="mt-6 flex justify-end"><button className="h-12 rounded-full bg-green px-8 font-semibold text-white hover:bg-green-600">Guardar cambios</button></div>
+          <div className="mt-6 flex justify-end">
+            <button disabled={saving} className="h-12 rounded-full bg-green px-8 font-semibold text-white hover:bg-green-600 disabled:opacity-60">
+              {saving ? "Guardando…" : "Guardar cambios"}
+            </button>
+          </div>
         </Panel>
       </form>
 
-      <form onSubmit={(e) => { e.preventDefault(); flash("Contraseña actualizada."); (e.target as HTMLFormElement).reset(); }}>
+      {!cuenta.esRelevador && (
+        <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-white p-6 shadow-card sm:flex-row sm:items-center">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue">
+            <HardHat size={24} />
+          </span>
+          <div className="flex-1">
+            <p className="font-display text-base font-bold text-navy">¿Querés sumar ingresos relevando obras?</p>
+            <p className="text-sm text-muted">Activá el modo relevador en tu misma cuenta, sin cambiar tu plan del portal.</p>
+          </div>
+          <ButtonLink href="/sumate#relevador" variant="secondary" size="sm">Activar modo relevador</ButtonLink>
+        </div>
+      )}
+
+      <form onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const fd = new FormData(form);
+        const nueva = String(fd.get("nueva") ?? "");
+        if (nueva.length < 8) return flash("La contraseña debe tener al menos 8 caracteres.");
+        const supabase = createClient();
+        const { error } = await supabase.auth.updateUser({ password: nueva });
+        if (error) return flash(`Error: ${error.message}`);
+        flash("Contraseña actualizada.");
+        form.reset();
+      }}>
         <Panel title="Cambiar contraseña">
           <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Contraseña actual"><PasswordInput required /></Field>
-            <Field label="Contraseña nueva" hint="Mínimo 8 caracteres."><PasswordInput required minLength={8} /></Field>
+            <Field label="Contraseña nueva" hint="Mínimo 8 caracteres."><PasswordInput name="nueva" required minLength={8} /></Field>
           </div>
           <div className="mt-6 flex justify-end"><button className="h-12 rounded-full bg-navy px-8 font-semibold text-white hover:bg-navy-700">Actualizar contraseña</button></div>
         </Panel>
@@ -323,32 +465,71 @@ const RELEVAMIENTOS = [
 const ESTADO: Record<string, string> = { Aprobada: "bg-green-50 text-green-600", Pendiente: "bg-amber-50 text-[#8a6400]", Rechazada: "bg-red-50 text-danger", Duplicada: "bg-surface text-muted" };
 const $ = (n: number) => `$${n.toLocaleString("es-AR")}`;
 
-function Produccion() {
-  const aprobado = RELEVAMIENTOS.filter((r) => r.estado === "Aprobada").reduce((s, r) => s + r.monto, 0);
-  const pendiente = RELEVAMIENTOS.filter((r) => r.estado === "Pendiente").reduce((s, r) => s + r.monto, 0);
+function Produccion({ cuenta }: { cuenta: CuentaSession }) {
+  const [items, setItems] = useState<{ cod: string; dir: string; tipo: string; estado: string; monto: number; motivo?: string | null }[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from("obras")
+        .select("codigo, direccion, estado, monto_relevador, motivo_texto, tipos_obra(nombre)")
+        .eq("relevador_id", cuenta.id)
+        .order("creado_en", { ascending: false });
+      if (data) {
+        setItems(
+          data.map((o) => {
+            const tipoObj = Array.isArray(o.tipos_obra) ? o.tipos_obra[0] : o.tipos_obra;
+            const est = o.estado === "aprobada" ? "Aprobada" : o.estado === "pendiente" ? "Pendiente" : o.estado === "rechazada" ? "Rechazada" : "Duplicada";
+            return {
+              cod: o.codigo ?? "Pendiente",
+              dir: o.direccion,
+              tipo: tipoObj?.nombre ?? "Obra",
+              estado: est,
+              monto: o.monto_relevador ?? 0,
+              motivo: o.motivo_texto,
+            };
+          }),
+        );
+      }
+    };
+    load();
+  }, [cuenta.id]);
+
+  const aprobado = items.filter((r) => r.estado === "Aprobada").reduce((s, r) => s + r.monto, 0);
+  const pendientesCount = items.filter((r) => r.estado === "Pendiente").length;
+
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-4">
-        {[["Acumulado de diciembre", $(aprobado), "Solo lo aprobado"], ["A confirmar", $(pendiente), "Pendiente de revisión"], ["Valor por obra", "$6.000", "Incluye el avance inicial"], ["Valor por avance", "$2.500", "Cada avance posterior"]].map(([t, v, d]) => (
+      <div className="grid gap-4 md:grid-cols-3">
+        {[
+          ["Estado de relevador", cuenta.relevadorEstado?.toUpperCase() ?? "PENDIENTE", "Habilitación para cargar"],
+          ["Total aprobado", $(aprobado), "Acumulado en obras aprobadas"],
+          ["En revisión", String(pendientesCount), "Obras pendientes de moderación"],
+        ].map(([t, v, d]) => (
           <div key={t} className="rounded-card border border-line bg-white p-5 shadow-card"><p className="text-sm text-muted">{t}</p><p className="mt-1 font-display text-2xl font-bold text-navy">{v}</p><p className="text-xs text-muted">{d}</p></div>
         ))}
       </div>
-      <p className="flex items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm text-blue"><Clock size={16} /> Próxima revisión del equipo: 15/12/2026. La liquidación es con corte mensual.</p>
-      <Panel title="Mis relevamientos" subtitle="Obras y avances que cargaste desde la app.">
-        <ul className="divide-y divide-line">
-          {RELEVAMIENTOS.map((r) => (
-            <li key={r.cod} className="flex flex-wrap items-center gap-3 py-3.5">
-              <span className="w-28 shrink-0 font-mono text-sm font-semibold text-navy">{r.cod}</span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-ink">{r.dir}</p>
-                {r.motivo && <p className="mt-0.5 text-xs text-danger">Motivo: {r.motivo}</p>}
-              </div>
-              <span className="text-xs text-muted">{r.tipo}</span>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ESTADO[r.estado]}`}>{r.estado}</span>
-              <span className="w-20 text-right text-sm font-semibold tabular-nums text-navy">{r.estado === "Aprobada" ? $(r.monto) : r.estado === "Pendiente" ? "a confirmar" : "—"}</span>
-            </li>
-          ))}
-        </ul>
+      <p className="flex items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm text-blue"><Clock size={16} /> Alias de cobro configurado: <strong>{cuenta.aliasCobro || "Sin cargar"}</strong>. La liquidación es con corte mensual.</p>
+      <Panel title="Mis relevamientos" subtitle="Obras cargadas con tu cuenta.">
+        {items.length === 0 ? (
+          <p className="text-sm text-muted">Todavía no cargaste obras como relevador.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {items.map((r, idx) => (
+              <li key={`${r.cod}-${idx}`} className="flex flex-wrap items-center gap-3 py-3.5">
+                <span className="w-28 shrink-0 font-mono text-sm font-semibold text-navy">{r.cod}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm text-ink">{r.dir}</p>
+                  {r.motivo && <p className="mt-0.5 text-xs text-danger">Motivo: {r.motivo}</p>}
+                </div>
+                <span className="text-xs text-muted">{r.tipo}</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ESTADO[r.estado]}`}>{r.estado}</span>
+                <span className="w-24 text-right text-sm font-semibold tabular-nums text-navy">{r.estado === "Aprobada" ? $(r.monto) : r.estado === "Pendiente" ? "a confirmar" : "—"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Panel>
     </div>
   );

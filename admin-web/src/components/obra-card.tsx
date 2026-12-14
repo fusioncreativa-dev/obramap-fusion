@@ -19,7 +19,7 @@ export function ObraCard({ obra }: { obra: Obra }) {
   return (
     <article className="group overflow-hidden rounded-card border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-float">
       <div className="relative aspect-[16/10] overflow-hidden">
-        <ObraArt src={fotoObra(obra.id)} variant={obra.foto} enObra={obra.etapa !== "Finalizada"} className="size-full" />
+        <ObraArt src={obra.miniaturaUrl ?? fotoObra(obra.id)} variant={obra.foto} enObra={obra.etapa !== "Finalizada"} className="size-full" />
         <FavButton className="absolute right-3 top-3" />
       </div>
       <div className="p-4">

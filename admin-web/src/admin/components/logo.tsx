@@ -5,7 +5,7 @@ import Link from "next/link";
 export function Logo({ variant = "dark", size = "md" }: { variant?: "dark" | "light"; size?: "sm" | "md" | "lg" }) {
   const h = size === "sm" ? 28 : size === "lg" ? 48 : 36;
   return (
-    <Link href="/admin" className="flex items-center gap-2" aria-label="ObraMap, ir al inicio">
+    <Link href="/acc-adm" className="flex items-center gap-2" aria-label="ObraMap, ir al inicio">
       <Image
         src={variant === "light" ? "/brand/icon-white.png" : "/brand/icon.png"}
         alt=""

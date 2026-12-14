@@ -302,6 +302,51 @@ export type Database = {
           },
         ]
       }
+      config_mercadopago: {
+        Row: {
+          actualizado_en: string
+          actualizado_por: string | null
+          id: number
+          modo: string
+          prod_access_token: string | null
+          prod_public_key: string | null
+          sandbox_access_token: string | null
+          sandbox_public_key: string | null
+          webhook_secret: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          id?: number
+          modo?: string
+          prod_access_token?: string | null
+          prod_public_key?: string | null
+          sandbox_access_token?: string | null
+          sandbox_public_key?: string | null
+          webhook_secret?: string | null
+        }
+        Update: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          id?: number
+          modo?: string
+          prod_access_token?: string | null
+          prod_public_key?: string | null
+          sandbox_access_token?: string | null
+          sandbox_public_key?: string | null
+          webhook_secret?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "config_mercadopago_actualizado_por_fkey"
+            columns: ["actualizado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracion: {
         Row: {
           actualizado_en: string
@@ -1585,18 +1630,22 @@ export type Database = {
           creado_en: string
           desarrollo: string | null
           descripcion: string
+          destino_url: string | null
           duracion: string
           email: string
           estado: Database["public"]["Enums"]["estado_ads"]
           fin: string | null
           id: string
           inicio: string | null
+          material_url: string | null
           objetivo: string
           perfil_id: string
+          presupuesto_estimado: string | null
           rubro: string | null
           telefono: string | null
           tiene_imagenes: boolean
           tiene_videos: boolean
+          zona_pauta: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1607,18 +1656,22 @@ export type Database = {
           creado_en?: string
           desarrollo?: string | null
           descripcion: string
+          destino_url?: string | null
           duracion: string
           email: string
           estado?: Database["public"]["Enums"]["estado_ads"]
           fin?: string | null
           id?: string
           inicio?: string | null
+          material_url?: string | null
           objetivo: string
           perfil_id: string
+          presupuesto_estimado?: string | null
           rubro?: string | null
           telefono?: string | null
           tiene_imagenes?: boolean
           tiene_videos?: boolean
+          zona_pauta?: string | null
         }
         Update: {
           cliente?: string
@@ -1628,18 +1681,22 @@ export type Database = {
           creado_en?: string
           desarrollo?: string | null
           descripcion?: string
+          destino_url?: string | null
           duracion?: string
           email?: string
           estado?: Database["public"]["Enums"]["estado_ads"]
           fin?: string | null
           id?: string
           inicio?: string | null
+          material_url?: string | null
           objetivo?: string
           perfil_id?: string
+          presupuesto_estimado?: string | null
           rubro?: string | null
           telefono?: string | null
           tiene_imagenes?: boolean
           tiene_videos?: boolean
+          zona_pauta?: string | null
         }
         Relationships: [
           {

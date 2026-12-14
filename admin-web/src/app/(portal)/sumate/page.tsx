@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HardHat, Building2, Landmark, Check, UserPlus, ShieldCheck, Sparkles, Smartphone, ArrowRight } from "lucide-react";
+import { HardHat, Building2, Landmark, Check, UserPlus, ShieldCheck, Sparkles } from "lucide-react";
 import { Badge, ButtonLink, SectionHeading } from "@/components/ui";
+import { SumarmeRelevadorCard } from "@/components/sumarme-relevador-card";
 
 export const metadata: Metadata = { title: "Sumate · ObraMap" };
 
@@ -139,14 +140,7 @@ export default function SumatePage() {
       </section>
 
       <section className="container-page py-16">
-        <div className="flex flex-col items-start gap-6 rounded-3xl bg-navy p-8 text-white md:flex-row md:items-center md:p-10">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/10"><Smartphone size={28} className="text-green" /></span>
-          <div className="flex-1">
-            <h2 className="text-2xl font-bold">¿Querés relevar obras?</h2>
-            <p className="mt-1.5 text-white/75">Los relevadores registran obras y avances desde la app y cobran por cada carga aprobada. Descargá la app y registrate como relevador.</p>
-          </div>
-          <ButtonLink href="/#relevadores" variant="light">Ver cómo ser relevador <ArrowRight size={16} /></ButtonLink>
-        </div>
+        <SumarmeRelevadorCard />
       </section>
     </>
   );

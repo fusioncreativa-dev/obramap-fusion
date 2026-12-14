@@ -173,7 +173,7 @@ function Detalle({ s, tipo, onNota, onGestion, onAccion, onRepublicar }: {
               </div>
             </div>
             {tipo === "retiro" && (
-              <Link href="/admin/fotos" className="mt-3 flex items-center gap-2 text-sm font-semibold text-blue hover:underline"><Eraser size={15} /> Limpiar fotos en lugar de ocultar la obra</Link>
+              <Link href="/acc-adm/fotos" className="mt-3 flex items-center gap-2 text-sm font-semibold text-blue hover:underline"><Eraser size={15} /> Limpiar fotos en lugar de ocultar la obra</Link>
             )}
           </div>
         )}

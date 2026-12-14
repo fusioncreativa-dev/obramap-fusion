@@ -66,6 +66,7 @@ export type Obra = {
   empresa?: string;
   observaciones?: string;
   bitacora?: Avance[];
+  miniaturaUrl?: string;
 };
 
 export const OBRAS: Obra[] = [

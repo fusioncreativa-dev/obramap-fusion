@@ -170,11 +170,11 @@ export const pesos = (n: number) => "$" + n.toLocaleString("es-AR");
 export const SUSCRIPTORES = { basico: 1840, plus: 126, premium: 38, precioPlus: 79000, precioPremium: 119000 };
 
 export const PENDIENTES_OTROS = [
-  { modulo: "Verificación de registros", href: "/admin/verificaciones", cantidad: 4, detalle: "1 vence en 2 días (plazo de 7 días)", urgente: true },
-  { modulo: "Reclamos de obra", href: "/admin/reclamos", cantidad: 2, detalle: "Desarrolladores que dicen ser dueños de una obra" },
-  { modulo: "Pedidos de retiro", href: "/admin/retiros", cantidad: 2, detalle: "El dueño pide sacar su obra del portal" },
-  { modulo: "Meta Ads", href: "/admin/meta-ads", cantidad: 3, detalle: "Solicitudes de campaña para cotizar" },
-  { modulo: "Destacados", href: "/admin/destacados", cantidad: 2, detalle: "Solicitudes de desarrollo destacado" },
+  { modulo: "Verificación de registros", href: "/acc-adm/verificaciones", cantidad: 4, detalle: "1 vence en 2 días (plazo de 7 días)", urgente: true },
+  { modulo: "Reclamos de obra", href: "/acc-adm/reclamos", cantidad: 2, detalle: "Desarrolladores que dicen ser dueños de una obra" },
+  { modulo: "Pedidos de retiro", href: "/acc-adm/retiros", cantidad: 2, detalle: "El dueño pide sacar su obra del portal" },
+  { modulo: "Meta Ads", href: "/acc-adm/meta-ads", cantidad: 3, detalle: "Solicitudes de campaña para cotizar" },
+  { modulo: "Destacados", href: "/acc-adm/destacados", cantidad: 2, detalle: "Solicitudes de desarrollo destacado" },
 ];
 
 /** Obras aprobadas por semana (últimas 8). */

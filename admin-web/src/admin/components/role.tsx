@@ -1,44 +1,72 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
-import { Eye } from "lucide-react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export type Rol = "super" | "admin";
-const RolContext = createContext<{ rol: Rol; setRol: (r: Rol) => void }>({ rol: "super", setRol: () => {} });
 
-/**
- * Rol de la vista de diseño. En producción el rol sale de la sesión
- * del administrador que ingresó.
- */
-const KEY = "obramap-admin-rol";
-const oyentes = new Set<() => void>();
-const leer = (): Rol => { try { return localStorage.getItem(KEY) === "admin" ? "admin" : "super"; } catch { return "super"; } };
-const suscribir = (fn: () => void) => { oyentes.add(fn); return () => { oyentes.delete(fn); }; };
+type AdminSession = {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: Rol;
+};
+
+const RolContext = createContext<{
+  rol: Rol;
+  admin: AdminSession | null;
+  loading: boolean;
+}>({ rol: "admin", admin: null, loading: true });
 
 export function RolProvider({ children }: { children: ReactNode }) {
-  const rol = useSyncExternalStore(suscribir, leer, () => "super" as Rol);
-  const setRol = (r: Rol) => { try { localStorage.setItem(KEY, r); } catch {} oyentes.forEach((fn) => fn()); };
-  return <RolContext.Provider value={{ rol, setRol }}>{children}</RolContext.Provider>;
+  const [admin, setAdmin] = useState<AdminSession | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+
+    const load = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!active || !user) {
+        if (active) setLoading(false);
+        return;
+      }
+      const { data: perfil } = await supabase
+        .from("perfiles")
+        .select("id, nombre, email, rol_admin, estado_admin")
+        .eq("id", user.id)
+        .single();
+
+      if (active && perfil?.rol_admin && perfil.estado_admin === "activo") {
+        setAdmin({
+          id: perfil.id,
+          nombre: perfil.nombre || perfil.email,
+          email: perfil.email,
+          rol: perfil.rol_admin === "super_admin" ? "super" : "admin",
+        });
+      }
+      if (active) setLoading(false);
+    };
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <RolContext.Provider value={{ rol: admin?.rol ?? "admin", admin, loading }}>
+      {children}
+    </RolContext.Provider>
+  );
 }
 
 export const useRol = () => useContext(RolContext);
 
-export const ROL_LABEL: Record<Rol, string> = { super: "Super administrador", admin: "Administrador" };
-
-/** Barra amarilla para alternar roles. NO va en producción. */
-export function DesignBar() {
-  const { rol, setRol } = useRol();
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber px-4 py-1.5 text-xs font-semibold text-navy">
-      <span className="flex items-center gap-1.5"><Eye size={14} /> Vista de diseño · ver como</span>
-      <div className="flex rounded-full bg-white/60 p-0.5">
-        {(["super", "admin"] as Rol[]).map((r) => (
-          <button key={r} type="button" onClick={() => setRol(r)}
-            className={`rounded-full px-3 py-0.5 transition-colors ${rol === r ? "bg-navy text-white" : "hover:bg-white"}`}>
-            {ROL_LABEL[r]}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+export const ROL_LABEL: Record<Rol, string> = {
+  super: "Super administrador",
+  admin: "Administrador",
+};
