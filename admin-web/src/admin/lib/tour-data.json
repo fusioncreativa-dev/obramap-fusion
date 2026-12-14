@@ -1,0 +1,498 @@
+[
+  {
+    "id": "inicio",
+    "group": "Inicio",
+    "label": "Inicio",
+    "href": "/acc-adm",
+    "summary": "Tablero principal con métricas del día, pendientes y accesos rápidos.",
+    "steps": [
+      {
+        "title": "Menú Inicio",
+        "description": "Desde acá volvés al resumen general del panel en cualquier momento.",
+        "target": "aside [data-tour=\"nav-/acc-adm\"]"
+      },
+      {
+        "title": "Indicadores del día",
+        "description": "Estas tarjetas muestran de un vistazo cuántas obras, relevadores o verificaciones requieren atención.",
+        "target": "[data-tour=\"inicio-kpis\"]",
+        "tip": "Tocá cualquier tarjeta para saltar directo a esa sección."
+      },
+      {
+        "title": "Obras aprobadas por semana",
+        "description": "El gráfico te muestra la evolución semanal de obras aprobadas en las últimas 8 semanas.",
+        "target": "[data-tour=\"inicio-grafico\"]"
+      },
+      {
+        "title": "Calendario de la quincena",
+        "description": "Fechas clave de cierre de tanda de moderación y pago de liquidaciones.",
+        "target": "[data-tour=\"inicio-calendario\"]"
+      },
+      {
+        "title": "Otras solicitudes pendientes",
+        "description": "Accesos directos a reclamos, pedidos de retiro o verificaciones urgentes.",
+        "target": "[data-tour=\"inicio-pendientes\"]"
+      }
+    ]
+  },
+  {
+    "id": "obras",
+    "group": "Contenido",
+    "label": "Obras",
+    "href": "/acc-adm/obras",
+    "summary": "Catálogo completo de obras registradas en la plataforma en cualquier estado.",
+    "steps": [
+      {
+        "title": "Sección Obras",
+        "description": "Acá se administra el catálogo completo de obras: aprobadas, pendientes, rechazadas, duplicadas y ocultas.",
+        "target": "aside [data-tour=\"nav-/acc-adm/obras\"]"
+      },
+      {
+        "title": "Filtros por estado y búsqueda",
+        "description": "Usá las pestañas para filtrar por estado, o buscá por código, dirección, relevador y departamento.",
+        "target": "[data-tour=\"obras-filtros\"]"
+      },
+      {
+        "title": "Tabla de obras y acciones",
+        "description": "Cada fila muestra la foto, código, tipo, etapa, estado y botones para Ver, Editar, Difuminar fotos u Ocultar.",
+        "target": "[data-tour=\"obras-tabla\"]",
+        "tip": "Hacé clic en la miniatura para abrir la galería en pantalla completa."
+      },
+      {
+        "title": "Subir una obra nueva",
+        "description": "Con el botón \"Subir obra\" cargás una obra manualmente sin pasar por la app. Veamos la pantalla de carga.",
+        "target": "[data-tour=\"page-header-action\"]"
+      },
+      {
+        "title": "Paso 1: Ubicación en el mapa",
+        "description": "Buscá la dirección en el mapa interactivo (Mapbox) o mové el pin verde para fijar la ubicación exacta.",
+        "route": "/acc-adm/obras/nueva",
+        "target": "[data-tour=\"nueva-obra-mapa\"]",
+        "tip": "La latitud y longitud se completan solas al elegir una dirección."
+      },
+      {
+        "title": "Paso 2: Datos de la obra",
+        "description": "Completá provincia, departamento, tipo de obra, etapa actual y datos del cartel si corresponde.",
+        "route": "/acc-adm/obras/nueva",
+        "target": "[data-tour=\"nueva-obra-datos\"]"
+      },
+      {
+        "title": "Paso 3: Fotos de la obra",
+        "description": "Subí hasta 5 imágenes. La primera será la foto principal y su miniatura se genera automáticamente.",
+        "route": "/acc-adm/obras/nueva",
+        "target": "[data-tour=\"nueva-obra-fotos\"]"
+      }
+    ]
+  },
+  {
+    "id": "moderacion",
+    "group": "Contenido",
+    "label": "Moderación",
+    "href": "/acc-adm/moderacion",
+    "summary": "Aprobación o rechazo de obras nuevas y avances cargados por relevadores.",
+    "steps": [
+      {
+        "title": "Cola de Moderación",
+        "description": "Acá llegan todas las obras nuevas y avances pendientes de revisión. Solo las aprobadas se ven en el portal y se pagan.",
+        "target": "aside [data-tour=\"nav-/acc-adm/moderacion\"]"
+      },
+      {
+        "title": "Progreso de la tanda quincenal",
+        "description": "La barra superior muestra cuántos envíos resolviste en la sesión y cuántos quedan pendientes en la tanda.",
+        "target": "[data-tour=\"moderacion-tanda\"]"
+      },
+      {
+        "title": "Filtros y orden",
+        "description": "Filtrá por Obras nuevas, Avances o Posibles duplicadas, y ordená por más nuevos o más viejos.",
+        "target": "[data-tour=\"moderacion-filtros\"]"
+      },
+      {
+        "title": "Lista de envíos pendientes",
+        "description": "Seleccioná cualquier envío de la columna izquierda para inspeccionar su ficha completa.",
+        "target": "[data-tour=\"moderacion-lista\"]"
+      },
+      {
+        "title": "Detalle, fotos y mapa de cercanía",
+        "description": "Revisá las fotos, la detección automática de obras cercanas (para evitar duplicados) y todos los datos técnicos.",
+        "target": "[data-tour=\"moderacion-detalle\"]"
+      },
+      {
+        "title": "Acciones de resolución",
+        "description": "Decidí el destino del envío: Aprobar (impacta al portal y liquidación), Corregir, Duplicada o Rechazar con motivo.",
+        "target": "[data-tour=\"moderacion-acciones\"]"
+      }
+    ]
+  },
+  {
+    "id": "reclamos",
+    "group": "Contenido",
+    "label": "Reclamos de obra",
+    "href": "/acc-adm/reclamos",
+    "summary": "Reportes de usuarios sobre errores de datos, etapas desactualizadas o fotos.",
+    "steps": [
+      {
+        "title": "Reclamos de obra",
+        "description": "Acá llegan los reportes enviados desde el portal cuando un usuario detecta un dato erróneo en una obra.",
+        "target": "aside [data-tour=\"nav-/acc-adm/reclamos\"]"
+      },
+      {
+        "title": "Abiertos y resueltos",
+        "description": "Alterná entre los reclamos pendientes de respuesta y el historial de casos ya resueltos.",
+        "target": "[data-tour=\"solicitudes-tabs\"]"
+      },
+      {
+        "title": "Lista de reclamos",
+        "description": "Seleccioná un reclamo de esta columna para ver qué obra fue reportada y hace cuántos días ingresó.",
+        "target": "[data-tour=\"solicitudes-lista\"]"
+      },
+      {
+        "title": "Detalle y resolución",
+        "description": "Leé el motivo del usuario, agregá notas internas y marcá el reclamo como resuelto o rechazado.",
+        "target": "[data-tour=\"solicitudes-detalle\"]"
+      }
+    ]
+  },
+  {
+    "id": "retiros",
+    "group": "Contenido",
+    "label": "Pedidos de retiro",
+    "href": "/acc-adm/retiros",
+    "summary": "Solicitudes formales de propietarios o empresas para ocultar o retirar una obra.",
+    "steps": [
+      {
+        "title": "Pedidos de retiro",
+        "description": "Cuando un propietario o empresa solicita retirar una obra publicada, el pedido aparece en esta bandeja.",
+        "target": "aside [data-tour=\"nav-/acc-adm/retiros\"]"
+      },
+      {
+        "title": "Estado de pedidos",
+        "description": "Filtrá entre pedidos abiertos pendientes de decisión y pedidos ya resueltos.",
+        "target": "[data-tour=\"solicitudes-tabs\"]"
+      },
+      {
+        "title": "Bandeja de solicitudes",
+        "description": "Elegí una solicitud de la lista para revisar la documentación y los datos del solicitante.",
+        "target": "[data-tour=\"solicitudes-lista\"]"
+      },
+      {
+        "title": "Decisión sobre la obra",
+        "description": "Verificá la documentación y elegí entre Ocultar la obra del portal o Rechazar el pedido con motivo.",
+        "target": "[data-tour=\"solicitudes-detalle\"]",
+        "tip": "Al aprobar un retiro, la obra deja de verse en el portal público automáticamente."
+      }
+    ]
+  },
+  {
+    "id": "fotos",
+    "group": "Contenido",
+    "label": "Limpieza de fotos",
+    "href": "/acc-adm/fotos",
+    "summary": "Herramienta para difuminar o pixelar patentes, rostros o carteles en fotos.",
+    "steps": [
+      {
+        "title": "Limpieza de fotos",
+        "description": "Espacio dedicado para proteger la privacidad en imágenes ya publicadas o en revisión.",
+        "target": "aside [data-tour=\"nav-/acc-adm/fotos\"]"
+      },
+      {
+        "title": "Galería visible en el portal",
+        "description": "Elegí qué fotos se ven en el portal (hasta 5), reordenalas con las flechas o marcá la foto Principal.",
+        "target": "[data-tour=\"fotos-galeria\"]"
+      },
+      {
+        "title": "Botón Difuminar",
+        "description": "Con el ícono de chispas abrís el editor para tapar patentes de autos o rostros. Veamos el editor en vivo.",
+        "target": "[data-tour=\"fotos-blur-btn\"]"
+      },
+      {
+        "title": "Demo: cómo difuminar la imagen",
+        "description": "Elegí arriba entre Desenfoque o Pixelado y arrastrá el mouse sobre la patente o rostro para taparlo. Luego tocá \"Guardar versión difuminada\".",
+        "clickBefore": "[data-tour=\"fotos-blur-btn\"]",
+        "target": "[data-tour=\"app-modal\"]",
+        "tip": "Podés usar Deshacer o Limpiar antes de guardar; la foto original nunca se pierde."
+      },
+      {
+        "title": "Versiones guardadas",
+        "description": "Cada foto ocultada o difuminada conserva su versión original acá abajo para que puedas restaurarla cuando quieras.",
+        "target": "[data-tour=\"fotos-versiones\"]"
+      }
+    ]
+  },
+  {
+    "id": "relevadores",
+    "group": "Usuarios",
+    "label": "Relevadores",
+    "href": "/acc-adm/relevadores",
+    "summary": "Habilitación de relevadores, seguimiento de productividad y liquidación quincenal.",
+    "steps": [
+      {
+        "title": "Sección Relevadores",
+        "description": "Desde acá gestionás a los colaboradores que cargan obras en la calle desde la app.",
+        "target": "aside [data-tour=\"nav-/acc-adm/relevadores\"]"
+      },
+      {
+        "title": "Pestañas y buscador",
+        "description": "Alterná entre Pendientes de habilitación, Habilitados, Suspendidos y Liquidación, o buscá por nombre/alias.",
+        "target": "[data-tour=\"relevadores-filtros\"]",
+        "tip": "En Liquidación ves cuánto hay que transferir a cada relevador y podés marcar cada pago como realizado."
+      },
+      {
+        "title": "Tarjetas de relevadores",
+        "description": "Acá ves la zona, alias de cobro y botones para Habilitar, Suspender o Rehabilitar a cada relevador.",
+        "target": "[data-tour=\"relevadores-lista\"], main"
+      }
+    ]
+  },
+  {
+    "id": "verificaciones",
+    "group": "Usuarios",
+    "label": "Verificación de registros",
+    "href": "/acc-adm/verificaciones",
+    "summary": "Aprobación de cuentas de profesionales, empresas desarrolladoras y organismos.",
+    "steps": [
+      {
+        "title": "Verificación de registros",
+        "description": "Bandeja de solicitudes de cuentas que requieren validación documental (matrícula, CUIT o aval).",
+        "target": "aside [data-tour=\"nav-/acc-adm/verificaciones\"]"
+      },
+      {
+        "title": "Estados de verificación",
+        "description": "Cambiá entre Por verificar, Aprobados, Rechazados y Matrículas por vencer.",
+        "target": "[data-tour=\"verif-tabs\"]"
+      },
+      {
+        "title": "Cola de postulantes",
+        "description": "Seleccioná un profesional, empresa u organismo de esta lista para revisar sus documentos.",
+        "target": "[data-tour=\"verif-lista\"], main"
+      },
+      {
+        "title": "Documentación y aprobación",
+        "description": "Chequeá los datos declarados y aprobá o rechazá la cuenta dentro del plazo establecido.",
+        "target": "[data-tour=\"verif-detalle\"], main"
+      }
+    ]
+  },
+  {
+    "id": "usuarios",
+    "group": "Usuarios",
+    "label": "Usuarios y bloqueos",
+    "href": "/acc-adm/usuarios",
+    "summary": "Padrón de cuentas del portal y la app, edición de perfil, rol y bloqueos.",
+    "steps": [
+      {
+        "title": "Usuarios y bloqueos",
+        "description": "Padrón general de todos los usuarios registrados en el portal y la aplicación.",
+        "target": "aside [data-tour=\"nav-/acc-adm/usuarios\"]"
+      },
+      {
+        "title": "Filtros por cuenta, plan y rol",
+        "description": "Filtrá por Todos o Bloqueados, buscá por nombre/email, filtrá por plan o marcá \"Solo relevadores\".",
+        "target": "[data-tour=\"usuarios-filtros\"]"
+      },
+      {
+        "title": "Listado de usuarios",
+        "description": "Ves cada cuenta, su plan, si tiene extensión de relevador activa y botones para Editar o Bloquear.",
+        "target": "[data-tour=\"usuarios-tabla\"]"
+      },
+      {
+        "title": "Demo: Editar usuario y permisos",
+        "description": "Al tocar Editar se abre esta ficha donde podés cambiar nombre, teléfono, tipo de cuenta y activar o quitar el perfil de relevador.",
+        "clickBefore": "[data-tour=\"usuarios-editar-btn\"]",
+        "target": "[data-tour=\"app-modal\"]",
+        "tip": "Cualquier suscriptor puede tener además la extensión de relevador activada desde acá."
+      }
+    ]
+  },
+  {
+    "id": "administradores",
+    "group": "Usuarios",
+    "label": "Administradores",
+    "href": "/acc-adm/administradores",
+    "summary": "Alta, baja y gestión de roles de administradores (solo Superadministrador).",
+    "superOnly": true,
+    "steps": [
+      {
+        "title": "Administradores",
+        "description": "Sección exclusiva para Superadministradores donde se controla quién tiene acceso al panel.",
+        "target": "aside [data-tour=\"nav-/acc-adm/administradores\"]"
+      },
+      {
+        "title": "Crear administrador",
+        "description": "Con el botón \"Nuevo administrador\" das de alta un administrador o superadministrador. Veamos qué se abre al tocarlo.",
+        "target": "[data-tour=\"page-header-action\"]"
+      },
+      {
+        "title": "Se abre el formulario",
+        "description": "Acá completás Nombre y apellido, Email, Rol (Administrador o Superadministrador) y la contraseña inicial para crear la cuenta.",
+        "clickBefore": "[data-tour=\"page-header-action\"] button",
+        "target": "[data-tour=\"app-modal\"]",
+        "tip": "Solo un Superadministrador puede crear o editar otros administradores."
+      },
+      {
+        "title": "Listado de equipo",
+        "description": "Controlá los usuarios con acceso, su rol asignado, último ingreso y las acciones de Editar, Cambiar rol o Suspender.",
+        "target": "main"
+      }
+    ]
+  },
+  {
+    "id": "suscriptores",
+    "group": "Comercial",
+    "label": "Suscriptores y precios",
+    "href": "/acc-adm/suscriptores",
+    "summary": "Administración de planes, precios vigentes y suscripciones activas.",
+    "steps": [
+      {
+        "title": "Suscriptores y precios",
+        "description": "Controlá los planes de suscripción del portal, precios mensuales y cuentas suscriptas.",
+        "target": "aside [data-tour=\"nav-/acc-adm/suscriptores\"]"
+      },
+      {
+        "title": "Cambiar entre Suscriptores y Precios",
+        "description": "Desde estas pestañas ves el listado de clientes o editás el valor mensual de los planes Plus y Premium.",
+        "target": "[data-tour=\"suscriptores-tabs\"]"
+      },
+      {
+        "title": "Buscador y filtros de estado",
+        "description": "Filtrá suscriptores por nombre, plan o estado de pago (activa, pago rechazado o cancelada).",
+        "target": "[data-tour=\"suscriptores-filtros\"]"
+      },
+      {
+        "title": "Tabla de suscriptores",
+        "description": "Consultá desde cuándo está activo cada cliente, su próximo cobro y su detalle de facturación.",
+        "target": "[data-tour=\"suscriptores-tabla\"]"
+      }
+    ]
+  },
+  {
+    "id": "meta-ads",
+    "group": "Comercial",
+    "label": "Meta Ads",
+    "href": "/acc-adm/meta-ads",
+    "summary": "Pedidos de campañas publicitarias en Meta con enlace de Google Drive del cliente.",
+    "steps": [
+      {
+        "title": "Campañas Meta Ads",
+        "description": "Acá llegan las solicitudes de clientes que contratan pauta publicitaria desde el portal.",
+        "target": "aside [data-tour=\"nav-/acc-adm/meta-ads\"]"
+      },
+      {
+        "title": "Etapas de campaña",
+        "description": "Seguí el flujo completo desde Nueva hasta Cotizada, En curso y Terminada.",
+        "target": "[data-tour=\"meta-tabs\"]"
+      },
+      {
+        "title": "Lista y carpeta de Google Drive",
+        "description": "Seleccioná un pedido para ver el enlace de Google Drive con las creatividades del cliente y cotizar o actualizar su estado.",
+        "target": "[data-tour=\"meta-lista\"], main"
+      }
+    ]
+  },
+  {
+    "id": "destacados",
+    "group": "Comercial",
+    "label": "Destacados",
+    "href": "/acc-adm/destacados",
+    "summary": "Empresas y profesionales destacados en el portal y directorio.",
+    "steps": [
+      {
+        "title": "Destacados",
+        "description": "Administrá los espacios promocionales y perfiles destacados dentro del portal público.",
+        "target": "aside [data-tour=\"nav-/acc-adm/destacados\"]"
+      },
+      {
+        "title": "Estados de destacados",
+        "description": "Cambiá entre Solicitudes nuevas, Activos, Programados y Finalizados.",
+        "target": "[data-tour=\"destacados-tabs\"]"
+      },
+      {
+        "title": "Revisión de requisitos",
+        "description": "Seleccioná una solicitud para verificar si la empresa tiene plan Premium y obra vinculada antes de activarla.",
+        "target": "[data-tour=\"destacados-lista\"], main"
+      }
+    ]
+  },
+  {
+    "id": "valores",
+    "group": "Configuración",
+    "label": "Valores para relevadores",
+    "href": "/acc-adm/valores",
+    "summary": "Tabla de tarifas que se pagan por cada obra nueva y por cada avance aprobado.",
+    "steps": [
+      {
+        "title": "Valores para relevadores",
+        "description": "Configurá cuánto se abona a los relevadores por cada obra aprobada y por cada actualización de avance.",
+        "target": "aside [data-tour=\"nav-/acc-adm/valores\"]"
+      },
+      {
+        "title": "Tarifario por tipo de obra y avance",
+        "description": "Editá los montos en pesos y presioná Guardar cambios. Los nuevos valores rigen para las próximas aprobaciones.",
+        "target": "main",
+        "tip": "A la derecha ves el historial de cambios de tarifas."
+      }
+    ]
+  },
+  {
+    "id": "listas",
+    "group": "Configuración",
+    "label": "Listas configurables",
+    "href": "/acc-adm/listas",
+    "summary": "Tipos de obra, etapas constructivas, departamentos y motivos de rechazo.",
+    "steps": [
+      {
+        "title": "Listas configurables",
+        "description": "Centralizá los catálogos desplegables que usan tanto el panel web como la app móvil.",
+        "target": "aside [data-tour=\"nav-/acc-adm/listas\"]"
+      },
+      {
+        "title": "Agregar o editar opciones",
+        "description": "Elegí la lista (Tipos de obra, Etapas, Motivos de rechazo, etc.), agregá nuevos ítems o desactivá los que ya no se usen.",
+        "target": "main"
+      }
+    ]
+  },
+  {
+    "id": "legales",
+    "group": "Configuración",
+    "label": "Textos legales",
+    "href": "/acc-adm/legales",
+    "summary": "Edición de Términos y Condiciones, Política de Privacidad y avisos legales.",
+    "steps": [
+      {
+        "title": "Textos legales",
+        "description": "Editá los documentos legales públicos del portal (Términos, Privacidad y Condiciones de uso).",
+        "target": "aside [data-tour=\"nav-/acc-adm/legales\"]"
+      },
+      {
+        "title": "Editor y publicación",
+        "description": "Seleccioná el documento en la columna izquierda, editá el texto y guardá para actualizar el portal al instante.",
+        "target": "main"
+      }
+    ]
+  },
+  {
+    "id": "mercadopago",
+    "group": "Configuración",
+    "label": "Mercado Pago",
+    "href": "/acc-adm/mercadopago",
+    "summary": "Credenciales de producción y prueba de Mercado Pago y tarjetas demo (solo Superadmin).",
+    "superOnly": true,
+    "steps": [
+      {
+        "title": "Configuración Mercado Pago",
+        "description": "Sección exclusiva para Superadministradores donde conectás tu cuenta de cobros.",
+        "target": "aside [data-tour=\"nav-/acc-adm/mercadopago\"]"
+      },
+      {
+        "title": "Enlace directo a tus credenciales",
+        "description": "Si no sabés dónde buscar tus claves, este botón te lleva directo al panel de desarrolladores de Mercado Pago.",
+        "target": "[data-tour=\"page-header-action\"]"
+      },
+      {
+        "title": "Credenciales y tarjetas demo",
+        "description": "Elegí modo Prueba o Producción, pegá Public Key y Access Token, y usá las tarjetas de prueba para testear suscripciones.",
+        "target": "main",
+        "tip": "Ningún otro usuario o administrador común puede ver ni modificar estas claves."
+      }
+    ]
+  }
+]

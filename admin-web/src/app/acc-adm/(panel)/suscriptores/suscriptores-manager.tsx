@@ -47,7 +47,7 @@ export function SuscriptoresManager() {
         <Card className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted">Pagos rechazados</p><p className={`mt-1 font-display text-2xl font-bold ${pendientes ? "text-[#8a6400]" : "text-navy"}`}>{pendientes}</p><p className="text-xs text-muted">Se reintenta el cobro automáticamente</p></Card>
       </div>
 
-      <div className="mb-5">
+      <div data-tour="suscriptores-tabs" className="mb-5">
         <Tabs<Tab> value={tab} onChange={setTab} tabs={[{ id: "suscriptores", label: "Suscriptores" }, { id: "precios", label: "Precios de los planes" }]} />
       </div>
 
@@ -67,7 +67,7 @@ function Lista({ onToast }: { onToast: (m: string) => void }) {
 
   return (
     <>
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+      <div data-tour="suscriptores-filtros" className="mb-3 flex flex-col gap-2 sm:flex-row">
         <label className="relative min-w-0 sm:flex-1 lg:max-w-sm">
           <span className="sr-only">Buscar suscriptor</span>
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -80,7 +80,7 @@ function Lista({ onToast }: { onToast: (m: string) => void }) {
           <option value="">Todos los estados</option><option value="activa">Activa</option><option value="pendiente">Pago rechazado</option><option value="cancela">Cancela a fin de mes</option>
         </select>
       </div>
-      <Card className="overflow-hidden">
+      <Card data-tour="suscriptores-tabla" className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">

@@ -206,7 +206,7 @@ export function RelevadoresManager() {
         subtitle="Gestión del rol de relevador de calle (independiente de su plan en el portal) y liquidaciones mensuales."
       />
 
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div data-tour="relevadores-filtros" className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs<Tab>
           value={tab}
           onChange={setTab}
@@ -235,7 +235,7 @@ export function RelevadoresManager() {
             <p className="font-semibold text-navy">No hay relevadores en esta vista</p>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div data-tour="relevadores-lista" className="grid gap-4 md:grid-cols-2">
             {filtrados.map((r) => (
               <Card key={r.id} className="flex flex-col gap-4 p-5">
                 <div className="flex items-start gap-3">

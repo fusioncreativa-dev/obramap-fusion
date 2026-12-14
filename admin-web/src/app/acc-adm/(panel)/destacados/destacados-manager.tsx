@@ -53,7 +53,7 @@ export function DestacadosManager() {
       <PageHeader title="Destacados"
         subtitle="Desarrollos patrocinados que se muestran en el inicio y en la página Destacados del portal. El plan Premium incluye 1 destacado activo. Siempre se identifican como Patrocinado." />
 
-      <div className="mb-5">
+      <div data-tour="destacados-tabs" className="mb-5">
         <Tabs<EstadoDestacado> value={tab} onChange={(t) => { setTab(t); setMovil(false); }} tabs={[
           { id: "solicitud", label: "Solicitudes", count: solicitudes.length },
           { id: "activo", label: "Activos", count: de("activo").length },
@@ -67,7 +67,7 @@ export function DestacadosManager() {
           <Card className="flex flex-col items-center gap-2 border-dashed px-6 py-14 text-center"><Check size={28} className="text-green" /><p className="font-semibold text-navy">No hay solicitudes pendientes.</p></Card>
         ) : (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-            <ul className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
+            <ul data-tour="destacados-lista" className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
               {solicitudes.map((d) => (
                 <li key={d.id}>
                   <button type="button" onClick={() => { setSelId(d.id); setMovil(true); }}

@@ -351,7 +351,7 @@ function Detalle({
       </div>
 
       <div className="space-y-6 p-5">
-        <div>
+        <div data-tour="fotos-galeria">
           <p className={labelClass}>En el portal ({enPortal.length} de {MAX_FOTOS})</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {enPortal.map((f, i) => (
@@ -371,7 +371,7 @@ function Detalle({
                   <button type="button" aria-label="Mover a la derecha" disabled={i === enPortal.length - 1} onClick={() => onMover(f, 1)} className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-surface disabled:opacity-30">
                     <ChevronRight size={16} />
                   </button>
-                  <button type="button" title="Difuminar patentes o rostros" aria-label="Difuminar zona" onClick={() => onBlur(f)} className="flex size-8 items-center justify-center rounded-full text-blue hover:bg-blue-50">
+                  <button type="button" data-tour="fotos-blur-btn" title="Difuminar patentes o rostros" aria-label="Difuminar zona" onClick={() => onBlur(f)} className="flex size-8 items-center justify-center rounded-full text-blue hover:bg-blue-50">
                     <Sparkles size={15} />
                   </button>
                   {!f.esPrincipal && (
@@ -388,7 +388,7 @@ function Detalle({
           </div>
         </div>
 
-        <div>
+        <div data-tour="fotos-versiones">
           <p className={`${labelClass} flex items-center gap-1.5`}>
             <History size={15} className="text-muted" /> Versiones guardadas ({guardadas.length})
           </p>

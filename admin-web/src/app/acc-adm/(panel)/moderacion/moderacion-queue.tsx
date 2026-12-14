@@ -396,7 +396,7 @@ export function ModeracionQueue() {
       />
 
       {/* Tanda quincenal */}
-      <Card className="mb-5 flex flex-col gap-4 p-4 md:flex-row md:items-center md:gap-8 md:p-5">
+      <Card data-tour="moderacion-tanda" className="mb-5 flex flex-col gap-4 p-4 md:flex-row md:items-center md:gap-8 md:p-5">
         <div className="flex items-center gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue"><CalendarClock size={22} /></span>
           <div>
@@ -415,7 +415,7 @@ export function ModeracionQueue() {
         </div>
       </Card>
 
-      <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div data-tour="moderacion-filtros" className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <Tabs<Filtro> value={filtro} onChange={(f) => { setFiltro(f); setMovilDetalle(false); }} tabs={[
           { id: "todos", label: "Todos", count: counts.todos },
           { id: "obra", label: "Obras nuevas", count: counts.obra },
@@ -451,7 +451,7 @@ export function ModeracionQueue() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
           {/* Lista */}
-          <div className={`${movilDetalle ? "hidden lg:block" : ""}`}>
+          <div data-tour="moderacion-lista" className={`${movilDetalle ? "hidden lg:block" : ""}`}>
             {lista.length === 0 ? (
               <Card className="border-dashed p-8 text-center">
                 <Inbox className="mx-auto mb-2 text-muted" />
@@ -488,7 +488,7 @@ export function ModeracionQueue() {
 
           {/* Detalle */}
           {sel && (
-            <div className={`${movilDetalle ? "" : "hidden lg:block"}`}>
+            <div data-tour="moderacion-detalle" className={`${movilDetalle ? "" : "hidden lg:block"}`}>
               <button type="button" onClick={() => setMovilDetalle(false)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-blue lg:hidden">
                 <ArrowLeft size={16} /> Volver a la lista
               </button>
@@ -639,7 +639,7 @@ function Detalle({ envio, busy, onAccion, onAprobar, onDescartarCercana, onToast
       </div>
 
       {/* Acciones */}
-      <div className="sticky bottom-0 flex flex-col gap-3 border-t border-line bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:items-center">
+      <div data-tour="moderacion-acciones" className="sticky bottom-0 flex flex-col gap-3 border-t border-line bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:items-center">
         <p className="text-sm text-muted">Si se aprueba, {envio.relevadorNombre.split(" ")[0]} suma <span className="font-semibold text-navy">{pesos(valor)}</span> {envio.clase === "obra" ? `(${envio.tipo})` : "(avance)"}</p>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
           <Button variant="ghost" size="md" disabled={busy} className="!text-danger hover:!bg-[#fdeaea]" onClick={() => onAccion("rechazar")}><Ban size={17} /> Rechazar</Button>

@@ -18,8 +18,8 @@ export function Modal({ open, onClose, title, children, footer, wide = false }: 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Cerrar" className="absolute inset-0 bg-navy/50" onClick={onClose} />
-      <div ref={ref} className={`relative flex max-h-[92vh] w-full flex-col rounded-t-card bg-white shadow-float sm:rounded-card ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"}`}>
+      <button type="button" data-tour="app-modal-backdrop" aria-label="Cerrar" className="absolute inset-0 bg-navy/50" onClick={onClose} />
+      <div ref={ref} data-tour="app-modal" className={`relative flex max-h-[92vh] w-full flex-col rounded-t-card bg-white shadow-float sm:rounded-card ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"}`}>
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
           <h2 className="text-lg font-bold text-navy">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-navy">

@@ -36,7 +36,7 @@ export default function InicioPage() {
         </Link>
       </div>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-tour="inicio-kpis" className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
@@ -56,7 +56,7 @@ export default function InicioPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="space-y-6">
-          <Card className="p-5">
+          <Card data-tour="inicio-grafico" className="p-5">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-navy">Obras aprobadas por semana</h2>
@@ -67,7 +67,7 @@ export default function InicioPage() {
             <BarChart data={semanas} label="Obras aprobadas por semana" />
           </Card>
 
-          <Card className="p-5">
+          <Card data-tour="inicio-calendario" className="p-5">
             <div className="mb-4 flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-full bg-blue-50 text-blue"><CalendarClock size={20} /></span>
               <div>
@@ -92,7 +92,7 @@ export default function InicioPage() {
         </div>
 
         <div className="space-y-6">
-          <Card className="p-5">
+          <Card data-tour="inicio-pendientes" className="p-5">
             <h2 className="mb-3 text-base font-bold text-navy">Otras solicitudes</h2>
             <ul className="divide-y divide-line">
               {PENDIENTES_OTROS.map((p) => (

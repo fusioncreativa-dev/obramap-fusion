@@ -157,7 +157,7 @@ export function MetaAdsManager() {
         </Card>
       </div>
 
-      <div className="mb-5">
+      <div data-tour="meta-tabs" className="mb-5">
         <Tabs<EstadoAds>
           value={tab}
           onChange={(t) => {
@@ -178,7 +178,7 @@ export function MetaAdsManager() {
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-          <ul className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
+          <ul data-tour="meta-lista" className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
             {visibles.map((s) => (
               <li key={s.id}>
                 <button

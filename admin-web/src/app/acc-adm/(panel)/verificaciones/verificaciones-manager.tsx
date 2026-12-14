@@ -49,7 +49,7 @@ export function VerificacionesManager() {
       <PageHeader title="Verificación de registros"
         subtitle={`Profesionales, empresas desarrolladoras y organismos que se registraron en el portal. Hay que responder dentro de los ${PLAZO_VERIFICACION} días.`} />
 
-      <div className="mb-5">
+      <div data-tour="verif-tabs" className="mb-5">
         <Tabs<Tab> value={tab} onChange={(t) => { setTab(t); setMovil(false); }} tabs={[
           { id: "pendientes", label: "Por verificar", count: pendientes.length },
           { id: "aprobados", label: "Aprobados", count: lista.filter((r) => r.estado === "aprobado").length },
@@ -66,7 +66,7 @@ export function VerificacionesManager() {
           </Card>
         ) : (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-            <ul className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
+            <ul data-tour="verif-lista" className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
               {pendientes.map((r) => {
                 const Icon = ICONO[r.tipo];
                 const on = sel?.id === r.id;
@@ -89,7 +89,7 @@ export function VerificacionesManager() {
               })}
             </ul>
             {sel && (
-              <div className={movil ? "" : "hidden lg:block"}>
+              <div data-tour="verif-detalle" className={movil ? "" : "hidden lg:block"}>
                 <button type="button" onClick={() => setMovil(false)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-blue lg:hidden"><ArrowLeft size={16} /> Volver a la lista</button>
                 <Detalle key={sel.id} r={sel} onAccion={setModal}
                   onAprobar={() => { actualizar(sel.id, { estado: "aprobado" }); toast.show(`${sel.razonSocial ?? sel.organismo ?? sel.nombre} verificado`); siguiente(sel.id); }} />

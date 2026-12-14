@@ -282,7 +282,7 @@ export function SubirObraForm() {
 
       <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
         <Card className="space-y-5 p-6 lg:col-span-2">
-          <div>
+          <div data-tour="nueva-obra-mapa">
             <span className={labelClass}>Ubicación en el mapa *</span>
             <div className="mt-1.5">
               <MapaUbicacionPicker
@@ -292,7 +292,7 @@ export function SubirObraForm() {
               />
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div data-tour="nueva-obra-datos" className="grid gap-4 sm:grid-cols-2">
             <label className="block sm:col-span-2">
               <span className={labelClass}>Dirección *</span>
               <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Ej: Av. San Martín 1450" className={inputClass} required />
@@ -379,7 +379,7 @@ export function SubirObraForm() {
         </Card>
 
         <div className="space-y-6">
-          <Card className="p-6">
+          <Card data-tour="nueva-obra-fotos" className="p-6">
             <h2 className="flex items-center gap-2 font-bold text-navy"><ImagePlus size={18} className="text-green" /> Fotos (máx. 5)</h2>
             <p className="mt-1 text-xs text-muted">La primera foto será la principal y se genera su miniatura automáticamente.</p>
             <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-surface p-5 text-center hover:border-blue">

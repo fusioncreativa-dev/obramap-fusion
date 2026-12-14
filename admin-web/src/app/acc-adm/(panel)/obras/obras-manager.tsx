@@ -226,7 +226,7 @@ export function ObrasManager() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div data-tour="obras-filtros" className="mb-4 flex flex-wrap items-center gap-2">
         {(
           [
             ["todos", `Todas (${counts.todos})`],
@@ -277,7 +277,7 @@ export function ObrasManager() {
         </div>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card data-tour="obras-tabla" className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] text-sm">
             <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">

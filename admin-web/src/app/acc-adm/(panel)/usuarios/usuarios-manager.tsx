@@ -197,7 +197,7 @@ export function UsuariosManager() {
     <>
       <PageHeader title="Usuarios y bloqueos" subtitle="Todas las cuentas del portal y de la app. Podés editar sus datos, cambiar su estado o bloquearlas." />
 
-      <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div data-tour="usuarios-filtros" className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <Tabs<Tab> value={tab} onChange={setTab} tabs={[
           { id: "todos", label: "Todos", count: lista.length },
           { id: "bloqueados", label: "Bloqueados", count: lista.filter((u) => u.estado === "bloqueado").length },
@@ -223,7 +223,7 @@ export function UsuariosManager() {
         </div>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card data-tour="usuarios-tabla" className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
             <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">
@@ -261,7 +261,7 @@ export function UsuariosManager() {
                   <td className="whitespace-nowrap px-3 py-3 text-muted">{u.registro}</td>
                   <td className="whitespace-nowrap px-5 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => setEditar(u)}><Pencil size={14} /> Editar</Button>
+                      <Button data-tour="usuarios-editar-btn" size="sm" variant="ghost" onClick={() => setEditar(u)}><Pencil size={14} /> Editar</Button>
                       {u.estado === "bloqueado"
                         ? <Button size="sm" variant="outline" onClick={() => desbloquear(u)}><ShieldOff size={14} /> Desbloquear</Button>
                         : <Button size="sm" variant="ghost" className="!text-danger hover:!bg-[#fdeaea]" onClick={() => setBloquear(u)}><Ban size={14} /> Bloquear</Button>}

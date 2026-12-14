@@ -67,7 +67,7 @@ export function SolicitudesView({ tipo, inicial }: { tipo: Tipo; inicial: Solici
   return (
     <>
       <PageHeader title={cfg.titulo} subtitle={cfg.subtitulo} />
-      <div className="mb-5">
+      <div data-tour="solicitudes-tabs" className="mb-5">
         <Tabs value={tab} onChange={(t) => { setTab(t); setSelId(""); setMovil(false); }} tabs={[
           { id: "abiertas", label: "Abiertos", count: abiertas.length },
           { id: "resueltas", label: "Resueltos", count: resueltas.length },
@@ -81,7 +81,7 @@ export function SolicitudesView({ tipo, inicial }: { tipo: Tipo; inicial: Solici
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-          <ul className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
+          <ul data-tour="solicitudes-lista" className={`space-y-2 ${movil ? "hidden lg:block" : ""}`}>
             {visibles.map((s) => {
               const obra = OBRAS.find((o) => o.id === s.obraId);
               const on = sel?.id === s.id;
@@ -106,7 +106,7 @@ export function SolicitudesView({ tipo, inicial }: { tipo: Tipo; inicial: Solici
           </ul>
 
           {sel && (
-            <div className={movil ? "" : "hidden lg:block"}>
+            <div data-tour="solicitudes-detalle" className={movil ? "" : "hidden lg:block"}>
               <button type="button" onClick={() => setMovil(false)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-blue lg:hidden"><ArrowLeft size={16} /> Volver a la lista</button>
               <Detalle key={sel.id} s={sel} tipo={tipo}
                 onNota={(texto) => actualizar(sel.id, { notas: [...sel.notas, { fecha: hoy, quien: yo, texto }] })}

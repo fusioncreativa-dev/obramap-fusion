@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, LogOut, Menu, Search, X } from "lucide-react";
+import { Bell, Compass, LogOut, Menu, Search, X } from "lucide-react";
 import { NAV } from "@admin/lib/nav";
 import { createClient } from "@/lib/supabase/client";
+import { AdminTourModal } from "./admin-tour-modal";
 import { Logo } from "./logo";
 import { ROL_LABEL, useRol } from "./role";
 
@@ -32,6 +33,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   return (
                     <li key={i.href}>
                       <Link href={i.href} onClick={onNavigate}
+                        data-tour={`nav-${i.href}`}
                         className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${active ? "bg-white text-navy" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
                         aria-current={active ? "page" : undefined}>
                         <Icon size={18} className={active ? "text-green" : "text-white/60 group-hover:text-white"} />
@@ -56,6 +58,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const { rol, admin } = useRol();
 
   useEffect(() => {
@@ -107,18 +110,27 @@ export function AdminShell({ children }: { children: ReactNode }) {
               className="flex size-10 items-center justify-center rounded-full text-navy hover:bg-blue-50 lg:hidden">
               <Menu size={22} />
             </button>
-            <label className="relative hidden max-w-md flex-1 sm:block">
+            <label data-tour="global-search" className="relative hidden max-w-md flex-1 sm:block">
               <span className="sr-only">Buscar</span>
               <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
               <input type="search" placeholder="Buscar obra, dirección, relevador o usuario"
                 className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm outline-none focus:border-blue focus:bg-white" />
             </label>
             <div className="ml-auto flex items-center gap-1 md:gap-3">
-              <button type="button" aria-label="Notificaciones" className="relative flex size-10 items-center justify-center rounded-full text-navy hover:bg-blue-50">
+              <button
+                type="button"
+                onClick={() => setTourOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50/70 px-3 py-1.5 text-xs font-semibold text-navy transition-colors hover:bg-blue-100"
+                title="Abrir tour guiado del CRM"
+              >
+                <Compass size={15} className="text-green" />
+                <span className="hidden sm:inline">Tour guía</span>
+              </button>
+              <button type="button" data-tour="header-notifications" aria-label="Notificaciones" className="relative flex size-10 items-center justify-center rounded-full text-navy hover:bg-blue-50">
                 <Bell size={20} />
                 <span className="absolute right-2 top-2 size-2 rounded-full bg-green ring-2 ring-white" />
               </button>
-              <div className="flex items-center gap-2.5">
+              <div data-tour="header-profile" className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-full bg-blue text-sm font-bold text-white">
                   {initials}
                 </span>
@@ -135,6 +147,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
         </div>
       </div>
+      <AdminTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }
@@ -142,12 +155,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
 /** Encabezado de cada pantalla del administrador. */
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div data-tour="page-header" className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div>
         <h1 className="text-2xl font-bold text-navy md:text-[28px]">{title}</h1>
         {subtitle && <div className="mt-1 text-sm text-muted">{subtitle}</div>}
       </div>
-      {action}
+      {action && <div data-tour="page-header-action" className="shrink-0">{action}</div>}
     </div>
   );
 }
