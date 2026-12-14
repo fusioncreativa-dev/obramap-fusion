@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, MailCheck } from "lucide-react";
 import { Divider, Field, GoogleButton, Input, PasswordInput, isEmail } from "@/components/form/fields";
 import { createClient } from "@/lib/supabase/client";
@@ -15,6 +15,13 @@ export function LoginForm() {
   const [pass, setPass] = useState("");
   const [err, setErr] = useState<{ email?: string; pass?: string; form?: string }>({});
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("error") === "auth") {
+      setErr({ form: "No pudimos completar el ingreso con Google. Intentá nuevamente." });
+    }
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

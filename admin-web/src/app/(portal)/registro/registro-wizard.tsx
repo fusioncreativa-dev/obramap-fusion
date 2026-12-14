@@ -54,6 +54,23 @@ export function RegistroWizard() {
   const v = (k: string) => d[k] ?? "";
   const escribano = v("profesion") === "Escribano/a";
 
+  const registerWithGoogle = async (selectedTipo: Tipo | "") => {
+    setLoading(true);
+    setErr({});
+    const supabase = createClient();
+    const cuenta = selectedTipo || "publico";
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/mi-cuenta&tipo=${cuenta}`,
+      },
+    });
+    if (error) {
+      setLoading(false);
+      setErr({ form: "No pudimos conectar con Google. Intentá nuevamente." });
+    }
+  };
+
   const validate = (): Errors => {
     const e: Errors = {};
     const req = (k: string, msg = "Completá este dato.") => { if (!v(k).trim()) e[k] = msg; };
@@ -217,6 +234,11 @@ export function RegistroWizard() {
           <>
             <h2 className="text-xl font-bold text-navy">¿Qué tipo de cuenta querés crear?</h2>
             <p className="mt-1 text-sm text-muted">El formulario cambia según lo que elijas. Cualquier cuenta puede contratar cualquier plan.</p>
+            <div className="mt-5">
+              <GoogleButton onClick={() => registerWithGoogle(tipo)}>Registrarme con Google</GoogleButton>
+            </div>
+            <Divider>o elegí tu tipo de cuenta para registrarte con email</Divider>
+            {err.form && <p role="alert" className="mb-3 rounded-xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">{err.form}</p>}
             <div role="radiogroup" className="mt-5 grid gap-3 sm:grid-cols-2">
               {TIPOS.map(({ id, icon: Icon, t, d: desc }) => (
                 <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setErr({}); }}
@@ -247,13 +269,7 @@ export function RegistroWizard() {
         {step === 2 && (
           <>
             <h2 className="text-xl font-bold text-navy">{tipo === "publico" ? "Tus datos" : "Datos de la cuenta"}</h2>
-            <div className="mt-5"><GoogleButton onClick={() => {
-              const supabase = createClient();
-              supabase.auth.signInWithOAuth({
-                provider: "google",
-                options: { redirectTo: `${window.location.origin}/auth/callback?next=/mi-cuenta` },
-              });
-            }}>Registrarme con Google</GoogleButton></div>
+            <div className="mt-5"><GoogleButton onClick={() => registerWithGoogle(tipo)}>Registrarme con Google</GoogleButton></div>
             <Divider>o completá tus datos</Divider>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={tipo === "empresa" || tipo === "organismo" ? "Nombre y apellido del responsable" : "Nombre y apellido"} error={err.nombre} className="md:col-span-2">
