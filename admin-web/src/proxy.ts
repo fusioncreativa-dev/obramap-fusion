@@ -35,8 +35,10 @@ export async function proxy(request: NextRequest) {
   const isAdminRoute = path === "/acc-adm" || path.startsWith("/acc-adm/");
   const isAdminLogin = path === "/acc-adm/ingresar";
   const isPortalAccount = path === "/mi-cuenta" || path.startsWith("/mi-cuenta/");
+  const isGoogleUser = user?.app_metadata?.provider === "google";
   const twoFaOk = user
-    ? isTwoFactorBypassEmail(user.email) ||
+    ? isGoogleUser ||
+      isTwoFactorBypassEmail(user.email) ||
       (await isTwoFactorVerified(request.cookies.get(TWO_FA_VERIFIED_COOKIE)?.value, user.id))
     : false;
 
