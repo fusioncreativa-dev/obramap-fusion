@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Bell, Compass, LogOut, Menu, Search, X } from "lucide-react";
+import { DESTACADOS_ADMIN, RECLAMOS, REGISTROS, RETIROS } from "@admin/lib/data";
 import { NAV } from "@admin/lib/nav";
 import { createClient } from "@/lib/supabase/client";
 import { AdminTourModal } from "./admin-tour-modal";
 import { Logo } from "./logo";
 import { ROL_LABEL, useRol } from "./role";
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function Sidebar({ badges, onNavigate }: { badges: Record<string, number>; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { rol } = useRol();
   return (
@@ -30,6 +31,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 {items.map((i) => {
                   const active = i.href === "/acc-adm" ? pathname === "/acc-adm" : pathname.startsWith(i.href);
                   const Icon = i.icon;
+                  const badgeCount = badges[i.href] ?? i.badge ?? 0;
                   return (
                     <li key={i.href}>
                       <Link href={i.href} onClick={onNavigate}
@@ -38,8 +40,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         aria-current={active ? "page" : undefined}>
                         <Icon size={18} className={active ? "text-green" : "text-white/60 group-hover:text-white"} />
                         <span className="flex-1">{i.label}</span>
-                        {i.badge ? (
-                          <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold ${active ? "bg-green text-white" : "bg-green/90 text-white"}`}>{i.badge}</span>
+                        {badgeCount > 0 ? (
+                          <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold ${active ? "bg-green text-white" : "bg-green/90 text-white"}`}>{badgeCount}</span>
                         ) : null}
                       </Link>
                     </li>
@@ -57,9 +59,41 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const [badges, setBadges] = useState<Record<string, number>>({});
   const { rol, admin } = useRol();
+
+  const loadBadges = useCallback(async () => {
+    const supabase = createClient();
+    const [obrasRes, avancesRes, relRes, adsRes] = await Promise.all([
+      supabase.from("obras").select("id", { count: "exact", head: true }).eq("estado", "pendiente"),
+      supabase.from("avances").select("id", { count: "exact", head: true }).eq("estado", "pendiente"),
+      supabase.from("relevadores").select("perfil_id", { count: "exact", head: true }).eq("estado", "pendiente"),
+      supabase.from("solicitudes_meta_ads").select("id", { count: "exact", head: true }).eq("estado", "nueva"),
+    ]);
+
+    setBadges({
+      "/acc-adm/moderacion": (obrasRes.count ?? 0) + (avancesRes.count ?? 0),
+      "/acc-adm/reclamos": RECLAMOS.filter((r) => r.estado === "nueva" || r.estado === "gestion").length,
+      "/acc-adm/retiros": RETIROS.filter((r) => r.estado === "nueva" || r.estado === "gestion").length,
+      "/acc-adm/relevadores": relRes.count ?? 0,
+      "/acc-adm/verificaciones": REGISTROS.filter((v) => v.estado === "pendiente" || v.estado === "esperando").length,
+      "/acc-adm/meta-ads": adsRes.count ?? 0,
+      "/acc-adm/destacados": DESTACADOS_ADMIN.filter((d) => d.estado === "solicitud").length,
+    });
+  }, []);
+
+  useEffect(() => {
+    loadBadges();
+  }, [loadBadges, pathname]);
+
+  useEffect(() => {
+    const onRefresh = () => loadBadges();
+    window.addEventListener("obramap:refresh-badges", onRefresh);
+    return () => window.removeEventListener("obramap:refresh-badges", onRefresh);
+  }, [loadBadges]);
 
   useEffect(() => {
     if (!open) return;
@@ -88,14 +122,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <div className="flex flex-1">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">
-          <Sidebar />
+          <Sidebar badges={badges} />
         </aside>
 
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
             <button type="button" aria-label="Cerrar menú" className="absolute inset-0 bg-navy/50" onClick={() => setOpen(false)} />
             <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-float">
-              <Sidebar onNavigate={() => setOpen(false)} />
+              <Sidebar badges={badges} onNavigate={() => setOpen(false)} />
               <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar menú"
                 className="absolute right-3 top-5 flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10">
                 <X size={20} />

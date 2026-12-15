@@ -16,17 +16,17 @@ export const NAV: NavGroup[] = [
     titulo: "Contenido",
     items: [
       { href: "/acc-adm/obras", label: "Obras", icon: Building2 },
-      { href: "/acc-adm/moderacion", label: "Moderación", icon: ClipboardCheck, badge: 9 },
-      { href: "/acc-adm/reclamos", label: "Reclamos de obra", icon: FileWarning, badge: 2 },
-      { href: "/acc-adm/retiros", label: "Pedidos de retiro", icon: EyeOff, badge: 2 },
+      { href: "/acc-adm/moderacion", label: "Moderación", icon: ClipboardCheck },
+      { href: "/acc-adm/reclamos", label: "Reclamos de obra", icon: FileWarning },
+      { href: "/acc-adm/retiros", label: "Pedidos de retiro", icon: EyeOff },
       { href: "/acc-adm/fotos", label: "Limpieza de fotos", icon: Images },
     ],
   },
   {
     titulo: "Usuarios",
     items: [
-      { href: "/acc-adm/relevadores", label: "Relevadores", icon: HardHat, badge: 3 },
-      { href: "/acc-adm/verificaciones", label: "Verificación de registros", icon: BadgeCheck, badge: 4 },
+      { href: "/acc-adm/relevadores", label: "Relevadores", icon: HardHat },
+      { href: "/acc-adm/verificaciones", label: "Verificación de registros", icon: BadgeCheck },
       { href: "/acc-adm/usuarios", label: "Usuarios y bloqueos", icon: Users },
       { href: "/acc-adm/administradores", label: "Administradores", icon: ShieldCheck, superOnly: true },
     ],
@@ -35,8 +35,8 @@ export const NAV: NavGroup[] = [
     titulo: "Comercial",
     items: [
       { href: "/acc-adm/suscriptores", label: "Suscriptores y precios", icon: CreditCard },
-      { href: "/acc-adm/meta-ads", label: "Meta Ads", icon: Megaphone, badge: 3 },
-      { href: "/acc-adm/destacados", label: "Destacados", icon: Star, badge: 2 },
+      { href: "/acc-adm/meta-ads", label: "Meta Ads", icon: Megaphone },
+      { href: "/acc-adm/destacados", label: "Destacados", icon: Star },
     ],
   },
   {
