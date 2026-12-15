@@ -153,7 +153,7 @@ export function LoginForm() {
     const res = await fetch("/api/auth/recuperar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: recEmail }),
+      body: JSON.stringify({ email: recEmail, origen: "admin" }),
     });
     const json = await res.json().catch(() => ({}));
     setLoading(false);

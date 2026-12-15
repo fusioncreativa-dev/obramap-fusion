@@ -7,12 +7,15 @@ import type { Database } from "@/lib/supabase/database.types";
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const email = String(body.email ?? "").trim().toLowerCase();
+  const origen = body.origen === "admin" ? "admin" : "portal";
   if (!email.includes("@")) {
     return NextResponse.json({ error: "Ingresá un email válido." }, { status: 400 });
   }
 
   const origin = new URL(request.url).origin;
-  const redirectTo = `${origin}/auth/callback?next=/restablecer-clave`;
+  const nextPath =
+    origen === "admin" ? "/restablecer-clave?origen=admin" : "/restablecer-clave";
+  const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
   // Opción 1: si hay SERVICE_ROLE_KEY + proveedor propio (SMTP o Resend),
   // generamos el enlace en Supabase Admin y lo enviamos con nuestro servidor de email
@@ -43,18 +46,18 @@ export async function POST(request: Request) {
       to: email,
       subject: "Restablecer tu contraseña · ObraMap",
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #002955;">
-          <h2 style="margin-bottom: 12px;">Restablecer contraseña</h2>
-          <p style="color: #4b5563; line-height: 1.5;">
-            Recibimos un pedido para cambiar la contraseña de tu cuenta en <strong>ObraMap</strong>.
+        <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; color: #0f2942;">
+          <h2 style="margin: 0 0 8px; font-size: 20px;">Restablecer contraseña</h2>
+          <p style="margin: 0 0 18px; font-size: 14px; color: #475569; line-height: 1.5;">
+            Recibimos un pedido para cambiar la contraseña de tu cuenta en <strong>ObraMap</strong>. Tocá el botón de abajo para crear una nueva:
           </p>
-          <p style="margin: 24px 0;">
-            <a href="${actionLink}" style="display: inline-block; background: #07b231; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 999px;">
+          <p style="margin: 24px 0; text-align: center;">
+            <a href="${actionLink}" style="display: inline-block; background: #07b231; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 28px; border-radius: 999px; font-size: 14px;">
               Crear nueva contraseña
             </a>
           </p>
-          <p style="color: #6b7280; font-size: 13px;">
-            Si no pediste este cambio, podés ignorar este mensaje.
+          <p style="margin: 0; color: #64748b; font-size: 12px;">
+            Si no pediste este cambio, podés ignorar este mensaje. Tu contraseña actual no se modificará.
           </p>
         </div>
       `,

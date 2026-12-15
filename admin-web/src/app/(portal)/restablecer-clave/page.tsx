@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, KeyRound } from "lucide-react";
 import { Field, PasswordInput } from "@/components/form/fields";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +14,12 @@ export default function RestablecerClavePage() {
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [esAdmin, setEsAdmin] = useState(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    setEsAdmin(q.get("origen") === "admin");
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +39,7 @@ export default function RestablecerClavePage() {
 
     setDone(true);
     setTimeout(() => {
-      router.push("/mi-cuenta");
+      router.push(esAdmin ? "/acc-adm" : "/mi-cuenta");
       router.refresh();
     }, 1500);
   };
@@ -46,7 +52,7 @@ export default function RestablecerClavePage() {
             <CheckCircle2 size={48} className="mx-auto text-green" />
             <h1 className="mt-4 text-2xl font-bold text-navy">¡Contraseña actualizada!</h1>
             <p className="mt-2 text-sm text-muted">Ya podés ingresar con tu nueva contraseña.</p>
-            <Link href="/ingresar" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-green px-6 font-semibold text-white hover:bg-green-600">
+            <Link href={esAdmin ? "/acc-adm/ingresar" : "/ingresar"} className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-green px-6 font-semibold text-white hover:bg-green-600">
               Ir a ingresar
             </Link>
           </div>
