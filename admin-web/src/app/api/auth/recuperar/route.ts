@@ -17,9 +17,8 @@ export async function POST(request: Request) {
     origen === "admin" ? "/restablecer-clave?origen=admin" : "/restablecer-clave";
   const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
-  // Opción 1: si hay SERVICE_ROLE_KEY + proveedor propio (SMTP o Resend),
-  // generamos el enlace en Supabase Admin y lo enviamos con nuestro servidor de email
-  // para evitar el límite de 2 emails/hora del servicio gratuito de Supabase.
+  // Opción 1: si hay SERVICE_ROLE_KEY + servidor SMTP configurado,
+  // generamos el enlace en Supabase Admin y lo enviamos con nuestro SMTP.
   if (process.env.SUPABASE_SERVICE_ROLE_KEY && hasCustomEmailConfig()) {
     const adminClient = createSupabaseClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
