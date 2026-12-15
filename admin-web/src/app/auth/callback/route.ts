@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { signTwoFactorToken, TWO_FA_VERIFIED_COOKIE } from "@/lib/two-factor";
 
 const TIPOS_VALIDOS = new Set(["publico", "profesional", "empresa", "organismo"]);
 
@@ -43,7 +44,21 @@ export async function GET(request: Request) {
         }
       }
 
-      return NextResponse.redirect(`${origin}${safeNext}`);
+      const res = NextResponse.redirect(`${origin}${safeNext}`);
+      if (user) {
+        const verifiedToken = await signTwoFactorToken({
+          uid: user.id,
+          exp: Date.now() + 12 * 60 * 60 * 1000,
+        });
+        res.cookies.set(TWO_FA_VERIFIED_COOKIE, verifiedToken, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 60 * 60 * 12,
+        });
+      }
+      return res;
     }
   }
 

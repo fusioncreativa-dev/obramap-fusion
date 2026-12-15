@@ -103,6 +103,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [open]);
 
   const handleLogout = async () => {
+    await fetch("/api/auth/2fa/clear", { method: "POST" }).catch(() => {});
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/acc-adm/ingresar");

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
+import { isTwoFactorBypassEmail, isTwoFactorVerified, TWO_FA_VERIFIED_COOKIE } from "@/lib/two-factor";
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -33,6 +34,11 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isAdminRoute = path === "/acc-adm" || path.startsWith("/acc-adm/");
   const isAdminLogin = path === "/acc-adm/ingresar";
+  const isPortalAccount = path === "/mi-cuenta" || path.startsWith("/mi-cuenta/");
+  const twoFaOk = user
+    ? isTwoFactorBypassEmail(user.email) ||
+      (await isTwoFactorVerified(request.cookies.get(TWO_FA_VERIFIED_COOKIE)?.value, user.id))
+    : false;
 
   if (isAdminRoute && !isAdminLogin) {
     if (!user) {
@@ -53,9 +59,17 @@ export async function proxy(request: NextRequest) {
       url.pathname = "/";
       return NextResponse.redirect(url);
     }
+
+    if (!twoFaOk) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/acc-adm/ingresar";
+      url.searchParams.set("2fa", "1");
+      url.searchParams.set("next", path);
+      return NextResponse.redirect(url);
+    }
   }
 
-  if (isAdminLogin && user) {
+  if (isAdminLogin && user && twoFaOk) {
     const { data: perfil } = await supabase
       .from("perfiles")
       .select("rol_admin, estado_admin")
@@ -67,6 +81,13 @@ export async function proxy(request: NextRequest) {
       url.pathname = "/acc-adm";
       return NextResponse.redirect(url);
     }
+  }
+
+  if (isPortalAccount && user && !twoFaOk) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ingresar";
+    url.searchParams.set("2fa", "1");
+    return NextResponse.redirect(url);
   }
 
   return supabaseResponse;
