@@ -10,7 +10,10 @@ export function ObraArt({
   className = "",
   tone = "day",
   src,
+  alt = "Foto de la obra",
 }: {
+  /** Texto alternativo de la foto. "" si al lado ya está el nombre o la dirección. */
+  alt?: string;
   /** Foto real. Se usa cuando USAR_FOTOS es true. */
   src?: string;
   variant: Obra["foto"];
@@ -20,7 +23,7 @@ export function ObraArt({
 }) {
   if (USAR_FOTOS && src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="Foto de la obra" className={`object-cover ${className}`} loading="lazy" />;
+    return <img src={src} alt={alt} className={`object-cover ${className}`} loading="lazy" />;
   }
   const sky = tone === "day" ? ["#cfe3f5", "#eef5fb"] : ["#01559a", "#7fb2dd"];
   const id = `g-${variant}-${tone}-${enObra ? 1 : 0}`;
