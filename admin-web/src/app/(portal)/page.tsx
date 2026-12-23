@@ -5,10 +5,10 @@ import {
   ChevronDown, Smartphone, ArrowRight, Map as MapIcon,
 } from "lucide-react";
 import { HeroScene } from "@/components/hero-scene";
-import { ObraCard } from "@/components/obra-card";
+import { HomeObrasRecientes } from "@/components/home-obras-recientes";
 import { ObraArt } from "@/components/obra-art";
 import { Badge, ButtonLink, Card, PlanLock, SectionHeading } from "@/components/ui";
-import { DEPARTAMENTOS, DESTACADOS, HERO_IMG, OBRAS, PROVINCIAS, STATS } from "@/lib/data";
+import { DEPARTAMENTOS, DESTACADOS, HERO_IMG, PROVINCIAS, STATS } from "@/lib/data";
 import { PlanCards } from "@/components/plan-cards";
 
 /** Seis tarjetas de acceso del documento guía (módulo 1), en ese orden. */
@@ -22,7 +22,6 @@ const ACCESOS = [
 ];
 
 export default function Home() {
-  const recientes = OBRAS.slice(0, 3);
   return (
     <>
       {/* HERO */}
@@ -117,9 +116,7 @@ export default function Home() {
             subtitle="Cada obra pasa por la revisión del equipo antes de aparecer en el mapa."
             action={<ButtonLink href="/obras" variant="outline">Ver todas en el mapa <ArrowRight size={16} /></ButtonLink>}
           />
-          <div className="grid gap-5 md:grid-cols-3">
-            {recientes.map((o) => <ObraCard key={o.id} obra={o} />)}
-          </div>
+          <HomeObrasRecientes />
           <div className="mt-6 flex flex-wrap items-center gap-2 text-sm text-muted">
             <span className="font-semibold text-navy">Explorar por departamento:</span>
             {DEPARTAMENTOS.map((d) => (

@@ -63,7 +63,7 @@ export function ObrasExplorer() {
     load();
   }, []);
 
-  const fuente = dbObras.length > 0 ? [...dbObras, ...OBRAS] : OBRAS;
+  const fuente = dbObras;
 
   const obras = useMemo(
     () =>

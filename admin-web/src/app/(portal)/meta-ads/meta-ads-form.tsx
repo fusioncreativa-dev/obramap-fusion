@@ -201,7 +201,26 @@ function Formulario({ user }: { user: UserMetaState }) {
       setErr({ form: error.message });
       return;
     }
-    setSentCodigo(data?.codigo ?? "Recibida");
+
+    const codigo = data?.codigo ?? "Recibida";
+    fetch("/api/meta-ads/notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        codigo,
+        nombre: user.nombre,
+        email: user.email,
+        telefono: user.telefono,
+        rubro: f.rubro,
+        objetivo: f.objetivo,
+        duracion: f.duracion,
+        presupuesto: f.presupuesto ? `USD ${f.presupuesto}` : "-",
+        desarrollo: f.promo.trim(),
+        materialUrl: f.materialUrl.trim(),
+      }),
+    }).catch(() => {});
+
+    setSentCodigo(codigo);
   };
 
   if (sentCodigo) {
