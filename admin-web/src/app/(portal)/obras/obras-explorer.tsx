@@ -153,8 +153,8 @@ export function ObrasExplorer() {
       </section>
 
       {/* Con mapa: listado + mapa */}
-      <section className="obras-split grid lg:h-[calc(100dvh-4rem)] lg:grid-cols-[26rem_1fr]">
-        <div className="relative order-1 h-[60dvh] min-h-[24rem] lg:order-2 lg:h-auto">
+      <section className="obras-split grid lg:h-[calc(100dvh-13.5rem)] lg:min-h-[26rem] lg:grid-cols-[26rem_1fr]">
+        <div className="relative order-1 h-[46dvh] min-h-[19rem] lg:order-2 lg:h-full">
           <ObrasMap obras={obras} selectedId={selected} onSelect={setSelected} onClose={() => setSelected(undefined)} renderPopup={(o) => <PinCard obra={o} onClose={() => setSelected(undefined)} />} className="absolute inset-0" />
           <div className="absolute right-3 top-3 z-20 flex flex-col gap-2">
             <button aria-label="Mi ubicación" className="flex size-10 items-center justify-center rounded-full bg-white text-navy shadow-card hover:bg-surface"><LocateFixed size={18} /></button>
