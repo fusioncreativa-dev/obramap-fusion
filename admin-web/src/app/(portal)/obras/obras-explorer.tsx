@@ -176,7 +176,7 @@ export function ObrasExplorer() {
                   <p className="flex items-center gap-1 truncate text-xs text-muted"><MapPin size={12} /> {o.localidad}, {o.departamento}</p>
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <EtapaBadge etapa={o.etapa} />
-                    <Link href={`/obras/${o.id}`} className="shrink-0 text-sm font-semibold text-green hover:underline">Ver ficha</Link>
+                    <Link href={`/obras/${o.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sm font-semibold text-green hover:underline">Ver ficha</Link>
                   </div>
                 </div>
               </article>
@@ -211,7 +211,7 @@ function PinCard({ obra, onClose }: { obra: Obra; onClose: () => void }) {
         <p className="flex items-center gap-1 truncate text-xs text-muted"><MapPin size={12} className="shrink-0" /> {obra.localidad}, {obra.departamento}</p>
         <div className="mt-2 flex items-center justify-between">
           <EtapaBadge etapa={obra.etapa} />
-          <Link href={`/obras/${obra.id}`} className="flex items-center text-sm font-semibold text-green">Ver ficha <ChevronRight size={16} /></Link>
+          <Link href={`/obras/${obra.id}`} target="_blank" rel="noopener noreferrer" className="flex items-center text-sm font-semibold text-green">Ver ficha <ChevronRight size={16} /></Link>
         </div>
       </div>
     </article>

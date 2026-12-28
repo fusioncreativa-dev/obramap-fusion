@@ -98,6 +98,8 @@ export function HomeV2MapaPreview() {
                       </p>
                       <Link
                         href={`/obras/${o.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="mt-1 inline-block text-xs font-semibold text-green hover:underline"
                       >
                         Ver ficha
