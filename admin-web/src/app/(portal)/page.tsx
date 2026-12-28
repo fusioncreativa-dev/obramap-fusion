@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { HeroScene } from "@/components/hero-scene";
 import { HomeObrasRecientes } from "@/components/home-obras-recientes";
+import { HomeV2MapaPreview } from "@/components/home-v2-mapa-preview";
 import { ObraArt } from "@/components/obra-art";
 import { Badge, ButtonLink, Card, PlanLock, SectionHeading } from "@/components/ui";
 import { DEPARTAMENTOS, DESTACADOS, HERO_IMG, PROVINCIAS, STATS } from "@/lib/data";
@@ -33,20 +34,22 @@ export default function Home() {
             <div aria-hidden className="absolute inset-0 -z-10 bg-navy/80 md:bg-transparent md:bg-[linear-gradient(90deg,rgba(0,41,85,0.96)_0%,rgba(0,41,85,0.88)_38%,rgba(0,41,85,0.25)_68%,rgba(0,41,85,0)_100%)]" />
           </>
         ) : <div aria-hidden className="absolute inset-0 -z-10 bg-brand-gradient" />}
-        <div className="container-page pb-12 pt-10 md:pb-20 md:pt-16 lg:flex lg:min-h-[40rem] lg:items-center">
+        <div className="container-page pb-28 pt-8 md:pb-36 md:pt-10">
           <div className="relative z-10 lg:max-w-2xl">
-            <Badge tone="green" className="mb-5 !bg-white/10 !text-white">
+            <Badge tone="green" className="mb-3.5 !bg-white/10 !text-white">
               <MapPin size={14} className="text-green" /> Obras relevadas en la vía pública
             </Badge>
             <h1 className="text-[2rem] font-extrabold leading-[1.08] md:text-[2.65rem]">
               Descubrí dónde se construye. <br className="hidden sm:block" /><span className="text-green">Conectá con oportunidades.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-white/80">
+            <p className="mt-3 max-w-xl text-base text-white/80 md:text-[17px]">
               El mapa de las obras en marcha en tu zona: qué se construye, en qué etapa está y quién está detrás.
             </p>
+          </div>
 
-            {/* Buscador con selector de provincia */}
-            <form action="/obras" className="mt-7 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-float sm:flex-row sm:items-center sm:rounded-full">
+          {/* Buscador + botones en la misma fila */}
+          <div className="relative z-10 mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <form action="/obras" className="flex flex-1 flex-col gap-2 rounded-2xl bg-white p-1.5 shadow-float sm:flex-row sm:items-center sm:rounded-full lg:max-w-2xl">
               <label className="relative flex items-center sm:w-44 sm:border-r sm:border-line">
                 <span className="sr-only">Provincia</span>
                 <MapPin size={18} className="pointer-events-none absolute left-3 text-green" />
@@ -63,28 +66,31 @@ export default function Home() {
               <button className="h-11 rounded-full bg-green px-6 font-semibold text-white hover:bg-green-600">Buscar</button>
             </form>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="flex shrink-0 flex-wrap gap-3">
               <ButtonLink href="/obras" variant="light" size="lg"><MapIcon size={18} /> Ver mapa de obras</ButtonLink>
-              <ButtonLink href="/destacados" size="lg" className="!bg-transparent border-2 border-white/40 hover:!bg-white/10"><Star size={18} /> Ver destacados</ButtonLink>
+              <ButtonLink href="/destacados" size="lg" className="!bg-navy/75 border-2 border-white/50 !text-white backdrop-blur-xs hover:!bg-navy/90"><Star size={18} /> Ver destacados</ButtonLink>
             </div>
+          </div>
 
-            <dl className="mt-9 grid max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-6">
-              {[
-                [STATS.obras.toLocaleString("es-AR"), "obras aprobadas"],
-                [STATS.departamentos, "departamentos"],
-                [`+${STATS.nuevasMes}`, "nuevas este mes"],
-              ].map(([n, l]) => (
-                <div key={l as string}>
-                  <dt className="sr-only">{l}</dt>
-                  <dd className="font-display text-2xl font-bold">{n}</dd>
-                  <dd className="text-xs text-white/70">{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          </div>
+          <dl className="relative z-10 mt-5 flex flex-wrap items-center gap-6 lg:gap-8">
+            {[
+              [STATS.obras.toLocaleString("es-AR"), "obras aprobadas"],
+              [STATS.departamentos, "departamentos"],
+              [`+${STATS.nuevasMes}`, "nuevas este mes"],
+            ].map(([n, l]) => (
+              <div key={l as string}>
+                <dt className="sr-only">{l}</dt>
+                <dd className="font-display text-2xl font-bold leading-none md:text-[26px]">{n}</dd>
+                <dd className="mt-1 text-xs text-white/75">{l}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         {!HERO_IMG && <HeroScene className="pointer-events-none mt-6 block w-full lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:w-[60%] lg:max-w-[64rem] lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]" />}
       </section>
+
+      {/* MAPA REAL + RECIÉN APROBADAS (superpuesto al Hero igual que v2) */}
+      <HomeV2MapaPreview />
 
       {/* ACCESOS */}
       <section className="container-page py-16 md:py-20">
