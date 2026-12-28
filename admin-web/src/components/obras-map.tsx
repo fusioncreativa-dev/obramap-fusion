@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { type Obra, GRUPOS, grupoDeEtapa } from "@/lib/data";
@@ -10,7 +10,7 @@ const DEFAULT_CENTER: [number, number] = [-68.8458, -32.8895]; // Mendoza
 
 /**
  * Mapa real interactivo (MapLibre GL) con un marcador por obra aprobada
- * coloreado según su etapa constructiva.
+ * coloreado según su etapa constructiva y popup anclado directamente al punto.
  */
 export function ObrasMap({
   obras,
@@ -25,7 +25,7 @@ export function ObrasMap({
   onSelect?: (id: string) => void;
   /** Se llama al tocar el fondo del mapa o con Escape. */
   onClose?: () => void;
-  /** Tarjeta que se abre al seleccionar un pin. */
+  /** Tarjeta que se abre saliendo directamente del pin seleccionado. */
   renderPopup?: (obra: Obra) => ReactNode;
   className?: string;
 }) {
@@ -38,6 +38,23 @@ export function ObrasMap({
   onSelectRef.current = onSelect;
 
   const sel = obras.find((o) => o.id === selectedId);
+  const [popupPos, setPopupPos] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+
+  const updatePopupPos = useCallback(() => {
+    const map = mapRef.current;
+    const container = containerRef.current;
+    if (!map || !container || !sel || typeof sel.lat !== "number" || typeof sel.lng !== "number") {
+      setPopupPos(null);
+      return;
+    }
+    const p = map.project([sel.lng, sel.lat]);
+    setPopupPos({
+      x: p.x,
+      y: p.y,
+      w: container.clientWidth,
+      h: container.clientHeight,
+    });
+  }, [sel]);
 
   // Inicializar mapa real MapLibre GL una sola vez
   useEffect(() => {
@@ -141,6 +158,8 @@ export function ObrasMap({
       markersRef.current.push(marker);
     });
 
+    if (selectedId) return;
+
     if (conCoords.length === 1) {
       map.flyTo({ center: [conCoords[0].lng, conCoords[0].lat], zoom: 14, duration: 500 });
     } else if (conCoords.length > 1) {
@@ -150,12 +169,62 @@ export function ObrasMap({
     }
   }, [obras, selectedId]);
 
+  // Mantener la ficha anclada al punto mientras se mueve o hace zoom en el mapa
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !sel) {
+      setPopupPos(null);
+      return;
+    }
+
+    updatePopupPos();
+    const onMove = () => updatePopupPos();
+    map.on("move", onMove);
+    map.on("resize", onMove);
+    window.addEventListener("resize", onMove);
+
+    return () => {
+      map.off("move", onMove);
+      map.off("resize", onMove);
+      window.removeEventListener("resize", onMove);
+    };
+  }, [sel, updatePopupPos]);
+
+  // Calcular posición del popup saliendo directamente del pin
+  const popWidth = popupPos ? Math.min(340, popupPos.w - 24) : 340;
+  const openBelow = popupPos ? popupPos.y < 190 : false;
+  const clampedLeft = popupPos
+    ? Math.max(12, Math.min(popupPos.x - popWidth / 2, popupPos.w - popWidth - 12))
+    : 12;
+  const arrowLeft = popupPos
+    ? Math.max(18, Math.min(popupPos.x - clampedLeft, popWidth - 18))
+    : popWidth / 2;
+
   return (
     <div className={`${className.includes("absolute") ? "" : "relative"} size-full overflow-hidden bg-[#eef2f6] ${className}`}>
       <div ref={containerRef} className="size-full" />
 
-      {sel && renderPopup && (
-        <div className="pointer-events-auto absolute bottom-4 left-4 right-4 z-30 mx-auto max-w-sm md:right-auto">
+      {sel && renderPopup && popupPos && (
+        <div
+          className="pointer-events-auto absolute z-30"
+          style={{
+            width: popWidth,
+            left: clampedLeft,
+            top: openBelow ? popupPos.y + 22 : popupPos.y - 22,
+            transform: openBelow ? "translateY(0)" : "translateY(-100%)",
+          }}
+        >
+          {/* Flecha apuntando al punto */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute size-3 rotate-45 bg-white shadow-sm"
+            style={{
+              left: arrowLeft - 6,
+              ...(openBelow
+                ? { top: -6, borderTop: "1px solid #e2e8f0", borderLeft: "1px solid #e2e8f0" }
+                : { bottom: -6, borderBottom: "1px solid #e2e8f0", borderRight: "1px solid #e2e8f0" }),
+            }}
+          />
           {renderPopup(sel)}
         </div>
       )}

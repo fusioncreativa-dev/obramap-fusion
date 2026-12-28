@@ -34,12 +34,12 @@ export default function Home() {
           </>
         ) : <div aria-hidden className="absolute inset-0 -z-10 bg-brand-gradient" />}
         <div className="container-page pb-12 pt-10 md:pb-20 md:pt-16 lg:flex lg:min-h-[40rem] lg:items-center">
-          <div className="relative z-10 lg:max-w-[36rem]">
+          <div className="relative z-10 lg:max-w-2xl">
             <Badge tone="green" className="mb-5 !bg-white/10 !text-white">
               <MapPin size={14} className="text-green" /> Obras relevadas en la vía pública
             </Badge>
-            <h1 className="text-[2.1rem] font-extrabold leading-[1.08] text-balance md:text-5xl">
-              Descubrí dónde se construye. <span className="text-green">Conectá con oportunidades.</span>
+            <h1 className="text-[2rem] font-extrabold leading-[1.08] md:text-[2.65rem]">
+              Descubrí dónde se construye. <br className="hidden sm:block" /><span className="text-green">Conectá con oportunidades.</span>
             </h1>
             <p className="mt-4 max-w-xl text-lg text-white/80">
               El mapa de las obras en marcha en tu zona: qué se construye, en qué etapa está y quién está detrás.
@@ -66,7 +66,6 @@ export default function Home() {
             <div className="mt-5 flex flex-wrap gap-3">
               <ButtonLink href="/obras" variant="light" size="lg"><MapIcon size={18} /> Ver mapa de obras</ButtonLink>
               <ButtonLink href="/destacados" size="lg" className="!bg-transparent border-2 border-white/40 hover:!bg-white/10"><Star size={18} /> Ver destacados</ButtonLink>
-              <ButtonLink href="/home-v2" size="lg" className="!bg-white/15 border border-white/30 !text-white hover:!bg-white/25">Ver Home v2 <ArrowRight size={17} /></ButtonLink>
             </div>
 
             <dl className="mt-9 grid max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-6">
