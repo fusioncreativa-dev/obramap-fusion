@@ -24,7 +24,7 @@ export function ObrasExplorer() {
   const [etapa, setEtapa] = useState("");
   const [grupo, setGrupo] = useState<GrupoEtapa | "">("");
   const [selected, setSelected] = useState<string | undefined>();
-  const [mapa, setMapa] = useState(false);
+  const [mapa, setMapa] = useState(true);
   const [dbObras, setDbObras] = useState<Obra[]>([]);
 
   useEffect(() => {
@@ -52,6 +52,8 @@ export function ObrasExplorer() {
               : "",
             x: 50,
             y: 50,
+            lat: typeof row.lat === "number" ? row.lat : undefined,
+            lng: typeof row.lng === "number" ? row.lng : undefined,
             foto: tipoNombre.toLowerCase().includes("edificio") ? "torre" : tipoNombre.toLowerCase().includes("casa") ? "casa" : "complejo",
             fotos: row.cantidad_fotos ?? 0,
             miniaturaUrl: miniUrl,

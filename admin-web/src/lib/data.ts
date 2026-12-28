@@ -58,6 +58,8 @@ export type Obra = {
   /** Posición en el mapa ilustrado (%). En producción: lat/lng del GPS. */
   x: number;
   y: number;
+  lat?: number;
+  lng?: number;
   /** Variante de la ilustración que reemplaza la foto de muestra. */
   foto: "torre" | "casa" | "complejo" | "local" | "barrio";
   fotos: number;

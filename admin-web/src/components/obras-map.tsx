@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { type Obra, GRUPOS, grupoDeEtapa } from "@/lib/data";
 
+const DEFAULT_STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
+const DEFAULT_CENTER: [number, number] = [-68.8458, -32.8895]; // Mendoza
+
 /**
- * Mapa ilustrado del Gran Mendoza para el diseño.
- * En producción se reemplaza por el mapa real (Google Maps, Mapbox u OpenStreetMap)
- * con los mismos marcadores: un pin por obra aprobada, color según la etapa.
+ * Mapa real interactivo (MapLibre GL) con un marcador por obra aprobada
+ * coloreado según su etapa constructiva.
  */
 export function ObrasMap({
   obras,
@@ -21,122 +25,130 @@ export function ObrasMap({
   onSelect?: (id: string) => void;
   /** Se llama al tocar el fondo del mapa o con Escape. */
   onClose?: () => void;
-  /** Tarjeta que se abre al lado del pin seleccionado. */
+  /** Tarjeta que se abre al seleccionar un pin. */
   renderPopup?: (obra: Obra) => ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setNarrow(el.clientWidth < 640));
-    ro.observe(el);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose?.();
-    window.addEventListener("keydown", onKey);
-    return () => { ro.disconnect(); window.removeEventListener("keydown", onKey); };
-  }, [onClose]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const onCloseRef = useRef(onClose);
+  const onSelectRef = useRef(onSelect);
+  onCloseRef.current = onClose;
+  onSelectRef.current = onSelect;
+
   const sel = obras.find((o) => o.id === selectedId);
-  const labels = [
-    { t: "Las Heras", x: 16, y: 22 },
-    { t: "Capital", x: 60, y: 25 },
-    { t: "Guaymallén", x: 74, y: 15 },
-    { t: "Godoy Cruz", x: 32, y: 52 },
-    { t: "Maipú", x: 90, y: 47 },
-    { t: "Luján de Cuyo", x: 20, y: 90 },
-  ];
+
+  // Inicializar mapa real MapLibre GL una sola vez
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
+    const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    const styleUrl = mapboxToken
+      ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12?access_token=${mapboxToken}`
+      : DEFAULT_STYLE;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: styleUrl,
+      center: DEFAULT_CENTER,
+      zoom: 12,
+    });
+
+    map.addControl(new maplibregl.NavigationControl(), "top-right");
+    map.on("click", (e) => {
+      const target = e.originalEvent.target as HTMLElement | null;
+      if (!target?.closest("[data-obra-marker]")) {
+        onCloseRef.current?.();
+      }
+    });
+
+    mapRef.current = map;
+
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCloseRef.current?.();
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Sincronizar marcadores reales con las obras filtradas
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+
+    const conCoords = obras.filter(
+      (o): o is Obra & { lat: number; lng: number } =>
+        typeof o.lat === "number" && Number.isFinite(o.lat) && typeof o.lng === "number" && Number.isFinite(o.lng),
+    );
+
+    conCoords.forEach((o) => {
+      const g = GRUPOS[grupoDeEtapa(o.etapa)];
+      const isSelected = o.id === selectedId;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-obra-marker", o.id);
+      btn.setAttribute("aria-label", `${o.direccion} · ${o.etapa}`);
+      btn.style.cssText = `
+        width: ${isSelected ? "30px" : "22px"};
+        height: ${isSelected ? "30px" : "22px"};
+        border-radius: 9999px;
+        background: ${g.color};
+        border: 3px solid #ffffff;
+        box-shadow: 0 3px 10px rgba(0, 41, 85, 0.35);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+        z-index: ${isSelected ? "20" : "10"};
+      `;
+      btn.addEventListener("mouseenter", () => {
+        btn.style.transform = "scale(1.18)";
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.style.transform = "scale(1)";
+      });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (o.id === selectedId) {
+          onCloseRef.current?.();
+        } else {
+          onSelectRef.current?.(o.id);
+        }
+      });
+
+      const marker = new maplibregl.Marker({ element: btn })
+        .setLngLat([o.lng, o.lat])
+        .addTo(map);
+      markersRef.current.push(marker);
+    });
+
+    if (conCoords.length === 1) {
+      map.flyTo({ center: [conCoords[0].lng, conCoords[0].lat], zoom: 14, duration: 500 });
+    } else if (conCoords.length > 1) {
+      const bounds = new maplibregl.LngLatBounds();
+      conCoords.forEach((o) => bounds.extend([o.lng, o.lat]));
+      map.fitBounds(bounds, { padding: 60, maxZoom: 15, duration: 500 });
+    }
+  }, [obras, selectedId]);
+
   return (
-    <div ref={ref} onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest("svg[data-fondo]")) onClose?.(); }}
-      className={`overflow-hidden bg-[#eef2f6] ${className.includes("absolute") ? "" : "relative"} ${className}`}>
-      <svg data-fondo viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden>
-        <defs>
-          <pattern id="streets" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-            <path d="M34 0H0V34" fill="none" stroke="#dde4ec" strokeWidth="2" />
-          </pattern>
-        </defs>
-        <rect width="1000" height="1000" fill="url(#streets)" />
-        {/* Parque San Martín y espacios verdes */}
-        <path d="M60 180 C120 150 220 170 250 240 C270 300 200 360 120 350 C60 340 30 260 60 180Z" fill="#d5ecd8" />
-        <circle cx="610" cy="760" r="60" fill="#d5ecd8" />
-        <rect x="430" y="250" width="70" height="60" rx="6" fill="#d5ecd8" />
-        {/* Canal / zanjón */}
-        <path d="M0 470 C200 440 340 520 520 480 C700 440 820 520 1000 480" fill="none" stroke="#b9d6ee" strokeWidth="10" />
-        {/* Límites de departamentos */}
-        <g fill="none" stroke="#9fb3c8" strokeWidth="2.5" strokeDasharray="10 8">
-          <path d="M0 200 C200 210 400 180 600 200 L1000 190" />
-          <path d="M600 0 L620 1000" />
-          <path d="M0 610 C200 600 400 640 620 620" />
-          <path d="M620 600 L1000 610" />
-        </g>
-        {/* Avenidas principales */}
-        <g fill="none" stroke="#ffffff" strokeLinecap="round">
-          <path d="M470 0 C480 300 480 600 520 1000" strokeWidth="18" />
-          <path d="M0 330 C300 320 700 330 1000 300" strokeWidth="16" />
-          <path d="M520 560 C460 700 400 850 360 1000" strokeWidth="14" />
-          <path d="M600 330 L1000 420" strokeWidth="12" />
-        </g>
-        <g fill="none" stroke="#f5d76e" strokeLinecap="round" opacity=".9">
-          <path d="M470 0 C480 300 480 600 520 1000" strokeWidth="5" />
-          <path d="M0 330 C300 320 700 330 1000 300" strokeWidth="5" />
-        </g>
-      </svg>
-
-      {labels.map((l) => (
-        <span key={l.t} className="pointer-events-none absolute -translate-x-1/2 rounded-md bg-white/85 px-2 py-0.5 text-xs font-semibold text-navy shadow-sm" style={{ left: `${l.x}%`, top: `${l.y}%` }}>
-          {l.t}
-        </span>
-      ))}
-
-      {obras.map((o) => {
-        const g = GRUPOS[grupoDeEtapa(o.etapa)];
-        const sel = o.id === selectedId;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            data-obra={o.id}
-            onClick={(e) => { e.stopPropagation(); if (sel) onClose?.(); else onSelect?.(o.id); }}
-            className="map-pin absolute -translate-x-1/2 -translate-y-full transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-blue"
-            style={{ left: `${o.x}%`, top: `${o.y}%`, zIndex: sel ? 20 : 10 }}
-            aria-label={`${o.tipo} en ${o.direccion}, ${o.etapa}`}
-            aria-pressed={sel}
-          >
-            <svg width={sel ? 44 : 34} height={sel ? 54 : 42} viewBox="0 0 34 42" className="drop-shadow-md">
-              <path d="M17 41 C13 32 1 25 1 15 A16 16 0 0 1 33 15 C33 25 21 32 17 41Z" fill={g.color} stroke="#fff" strokeWidth="2" />
-              {/* casco de obra */}
-              <path d="M9 18 a8 7 0 0 1 16 0Z" fill="#fff" />
-              <rect x="7" y="18" width="20" height="2.6" rx="1.3" fill="#fff" />
-              <rect x="16" y="9.5" width="2" height="5" fill={g.color} />
-            </svg>
-          </button>
-        );
-      })}
+    <div className={`${className.includes("absolute") ? "" : "relative"} size-full overflow-hidden bg-[#eef2f6] ${className}`}>
+      <div ref={containerRef} className="size-full" />
 
       {sel && renderPopup && (
-        narrow ? (
-          <div className="absolute inset-x-3 bottom-14 z-30 mx-auto max-w-md">{renderPopup(sel)}</div>
-        ) : (
-          <div
-            className="absolute z-30 w-[23rem]"
-            style={{
-              left: `${sel.x}%`,
-              top: `${sel.y}%`,
-              transform: `translate(${sel.x > 55 ? "calc(-100% - 30px)" : "30px"}, ${sel.y < 25 ? "-40px" : sel.y > 70 ? "calc(-100% + 0px)" : "calc(-50% - 22px)"})`,
-            }}
-          >
-            {renderPopup(sel)}
-          </div>
-        )
+        <div className="pointer-events-auto absolute bottom-4 left-4 right-4 z-30 mx-auto max-w-sm md:right-auto">
+          {renderPopup(sel)}
+        </div>
       )}
-
-      {/* Leyenda */}
-      <div className="absolute bottom-3 left-3 flex flex-wrap gap-3 rounded-xl bg-white/95 px-3 py-2 text-xs font-medium text-navy shadow-card">
-        {Object.values(GRUPOS).map((g) => (
-          <span key={g.label} className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full" style={{ background: g.color }} /> {g.label}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

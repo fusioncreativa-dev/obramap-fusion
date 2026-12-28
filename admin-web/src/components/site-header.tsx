@@ -10,6 +10,7 @@ export const NAV = [
   { href: "/directorio", label: "Directorio" },
   { href: "/destacados", label: "Destacados" },
   { href: "/planes", label: "Planes" },
+  { href: "/home-v2", label: "Home v2" },
 ];
 
 /** Menú superior (documento guía, módulo 1): todas las secciones, ingreso, registro y planes. */
