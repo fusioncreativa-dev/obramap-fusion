@@ -26,6 +26,7 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => ({}));
   const planId = body.planId === "premium" ? "premium" : body.planId === "plus" ? "plus" : null;
+  const colaborador = planId === "plus" && body.colaborador === true;
   if (!planId) {
     return NextResponse.json({ error: "Plan no válido." }, { status: 400 });
   }
@@ -48,15 +49,18 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   const planNombre = planRow?.nombre || FALLBACK_PRECIOS[planId].nombre;
-  const amountArs = Number(planRow?.precio_mensual || FALLBACK_PRECIOS[planId].precio);
+  const baseAmount = Number(planRow?.precio_mensual || FALLBACK_PRECIOS[planId].precio);
+  const amountArs = colaborador ? Math.round(baseAmount * 0.5) : baseAmount;
 
   const origin = new URL(request.url).origin;
-  const backUrl = `${origin}/mi-cuenta?tab=plan&mp=return&plan=${planId}`;
-  const externalReference = `${user.id}|${planId}`;
+  const backUrl = `${origin}/mi-cuenta?tab=plan&mp=return&plan=${planId}${colaborador ? "&colaborador=1" : ""}`;
+  const externalReference = colaborador ? `${user.id}|${planId}|colab` : `${user.id}|${planId}`;
 
   const mpRes = await createMercadoPagoPreapproval({
     accessToken: mpConfig.accessToken,
-    reason: `ObraMap · Plan ${planNombre} (Suscripción mensual)`,
+    reason: colaborador
+      ? `ObraMap · Plan ${planNombre} Agente Colaborador (50% OFF)`
+      : `ObraMap · Plan ${planNombre} (Suscripción mensual)`,
     externalReference,
     payerEmail: user.email,
     amountArs,
