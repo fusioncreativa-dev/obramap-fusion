@@ -95,11 +95,17 @@ export function ObrasMap({
       const g = GRUPOS[grupoDeEtapa(o.etapa)];
       const isSelected = o.id === selectedId;
 
+      // Contenedor externo: MapLibre controla su `transform` para ubicarlo en el mapa
+      const wrapper = document.createElement("div");
+      wrapper.style.zIndex = isSelected ? "20" : "10";
+
+      // Botón interno: animamos hover sin pisar el `transform` del marcador de MapLibre
       const btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("data-obra-marker", o.id);
       btn.setAttribute("aria-label", `${o.direccion} · ${o.etapa}`);
       btn.style.cssText = `
+        display: block;
         width: ${isSelected ? "30px" : "22px"};
         height: ${isSelected ? "30px" : "22px"};
         border-radius: 9999px;
@@ -108,13 +114,15 @@ export function ObrasMap({
         box-shadow: 0 3px 10px rgba(0, 41, 85, 0.35);
         cursor: pointer;
         transition: transform 0.15s ease;
-        z-index: ${isSelected ? "20" : "10"};
+        transform-origin: center center;
       `;
       btn.addEventListener("mouseenter", () => {
         btn.style.transform = "scale(1.18)";
+        wrapper.style.zIndex = "25";
       });
       btn.addEventListener("mouseleave", () => {
         btn.style.transform = "scale(1)";
+        wrapper.style.zIndex = isSelected ? "20" : "10";
       });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -125,7 +133,9 @@ export function ObrasMap({
         }
       });
 
-      const marker = new maplibregl.Marker({ element: btn })
+      wrapper.appendChild(btn);
+
+      const marker = new maplibregl.Marker({ element: wrapper })
         .setLngLat([o.lng, o.lat])
         .addTo(map);
       markersRef.current.push(marker);
